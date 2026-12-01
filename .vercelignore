@@ -1,0 +1,13 @@
+# Only the web build inputs are uploaded to Vercel.
+research/
+reference-media/
+docs/
+.github/
+**/node_modules
+**/dist
+**/.venv
+apps/web/e2e/fixtures/
+apps/web/test-results/
+apps/web/playwright-report/
+.claude/
+.env*

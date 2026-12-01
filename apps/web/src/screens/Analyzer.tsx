@@ -224,6 +224,7 @@ export default function Analyzer() {
         maxSide: preset.maxSide,
         rectifiedScale: preset.rectifiedScale,
         calibration: null,
+        wait: true,
       },
     );
     if (!res) return null;
@@ -335,7 +336,12 @@ export default function Analyzer() {
         mediaTime: i,
         source: source.kind === 'demo' ? 'synthetic' : 'image',
       },
-      { maxSide: preset.maxSide, rectifiedScale: preset.rectifiedScale, calibration: null },
+      {
+        maxSide: preset.maxSide,
+        rectifiedScale: preset.rectifiedScale,
+        calibration: null,
+        wait: true,
+      },
     );
     if (!res) return;
     const af: AnalyzedFrame = { key: `i${i}`, t: i, result: res.result };

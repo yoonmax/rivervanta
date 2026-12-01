@@ -11,6 +11,7 @@ import type { ProcessRequest, ProcessResponse } from '../workers/vision.worker';
 export class VisionClient {
   private client: WorkerClient | null = null;
   private busy = false;
+  private idle: Promise<void> = Promise.resolve();
   dropped = 0;
   processed = 0;
 
@@ -44,16 +45,22 @@ export class VisionClient {
       rectifiedScale: number;
       calibration: Quad | null;
       wantRectified?: boolean;
+      /** Wait for the worker instead of dropping (offline analysis of recordings). */
+      wait?: boolean;
     },
   ): Promise<ProcessResponse | null> {
+    if (opts.wait) while (this.busy) await this.idle;
     if (this.busy) {
       this.dropped++;
       if (source instanceof ImageBitmap) source.close();
       return null;
     }
     this.busy = true;
+    let release!: () => void;
+    this.idle = new Promise<void>((r) => (release = r));
     try {
-      const base = { ...meta, ...opts };
+      const { wait: _wait, ...rest } = opts;
+      const base = { ...meta, ...rest };
       let res: ProcessResponse;
       if (source instanceof ImageBitmap) {
         const req: ProcessRequest = { ...base, bitmap: source };
@@ -70,6 +77,7 @@ export class VisionClient {
       return res;
     } finally {
       this.busy = false;
+      release();
     }
   }
 

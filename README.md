@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="__LIVE_URL__"><strong>Live demo</strong></a> ·
+  <a href="https://rivervanta.vercel.app"><strong>Live demo</strong></a> ·
   <a href="docs/architecture.md">Architecture</a> ·
   <a href="docs/computer-vision.md">CV methodology</a> ·
   <a href="docs/benchmarks/RESULTS.md">Benchmarks</a>
@@ -189,7 +189,7 @@ pnpm build && pnpm preview
 
 ### Install on iPhone
 
-1. Open the [live demo](__LIVE_URL__) in **Safari**.
+1. Open the [live demo](https://rivervanta.vercel.app) in **Safari**.
 2. Tap **Share**, then **Add to Home Screen**.
 3. Launch RiverVanta from the Home Screen, then allow camera access when you start the scanner.
 
