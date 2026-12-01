@@ -14,7 +14,6 @@ import {
   colorFeature,
   getTemplates,
   inkMap,
-  normalise,
   suitColorPrototypes,
   type Template,
 } from './templates';
