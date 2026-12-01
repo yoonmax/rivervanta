@@ -33,6 +33,9 @@ import {
 import { TemplateCardClassifier, type CardClassification, type CardClassifier } from './classify';
 import { assessQuality, detectCardCandidates, detectMarkers, type CardCandidate } from './detect';
 import { cardBackEvidence, readDigits, readSeatStatus, readSessionCode } from './scene-read';
+import { readFaceCards, type FaceCard } from './faces';
+import { inferLayout } from './layout';
+import type { TinyCnn } from '../nn/tiny-cnn';
 
 /**
  * Stage orchestration:
@@ -51,6 +54,12 @@ export interface PipelineOptions {
   readonly minCardConfidence?: number;
   /** Skip marker detection and treat the frame as an unrectified image. */
   readonly disableScreenDetection?: boolean;
+  /**
+   * Glyph classifier for the retrospective third-party reader. When provided and no
+   * controlled display is found, coloured-face and other third-party card designs are read
+   * and table roles inferred (never used to enable live analysis).
+   */
+  readonly retrospective?: TinyCnn | null;
 }
 
 export interface FrameMeta {
@@ -202,6 +211,7 @@ export async function recognizeFrame(
       ],
       timings: { total: 0 },
       classifier: classifier.kind,
+      sceneMode: 'none',
       debug: { rectified: null, homography: null },
     };
   }
@@ -440,6 +450,87 @@ export async function recognizeFrame(
     mark('ocr');
   }
 
+  // Retrospective reader for third-party designs (no controlled display).
+  let sceneMode: RecognitionResult['sceneMode'] = rect ? 'controlled' : 'none';
+  if (!rect && options.retrospective) {
+    const read = readFaceCards(img, options.retrospective);
+    if (read.cards.length > 0) {
+      sceneMode = 'retrospective';
+      const layout = inferLayout(read.cards, img);
+      const toObs = (fc: FaceCard, slot: SlotId): CardObservation => ({
+        slot,
+        card: fc.card,
+        status: 'identified',
+        confidence: makeConfidence(fc.confidence * qualityFactor, {
+          rank: Math.round(fc.components.rank * 1000) / 1000,
+          suit: Math.round(fc.components.suit * 1000) / 1000,
+          geometry: fc.components.geometry,
+        }),
+        provenance: 'observed',
+        box: fc.box,
+      });
+      // A null slot inside the inferred row means a card is there but could not be read.
+      const boardObs = layout.board.map((c, i) =>
+        c ? toObs(c, `board:${i}`) : emptySlot(`board:${i}`, 'unidentified', 0),
+      );
+      const heroObs = layout.hero.map((c, i) => toObs(c, `hero:${i}`));
+      const otherObs = layout.others.map((c, i) => toObs(c, `free:${free + i}`));
+      // Replace the white-face template guesses with the retrospective reading.
+      observations.length = 0;
+      detections.splice(0, detections.length, ...detections.filter((d) => d.kind !== 'card'));
+      observations.push(
+        ...boardObs.filter((o) => o.status === 'identified'),
+        ...heroObs,
+        ...otherObs,
+      );
+      for (const o of observations) {
+        detections.push({
+          id: `rcard-${o.slot}`,
+          kind: 'card',
+          box: o.box!,
+          label: o.card ? `${o.card.rank}${o.card.suit}` : '?',
+          confidence: o.confidence,
+        });
+      }
+      const board = [0, 1, 2, 3, 4].map(
+        (i) => boardObs[i] ?? emptySlot(`board:${i}`, 'not-visible', 0.5),
+      );
+      const street = streetFromBoardCount(boardObs.length);
+      table = {
+        variant: { value: 'unknown', provenance: 'unknown', confidence: NO_CONFIDENCE },
+        street: {
+          value: street,
+          provenance: street === 'unknown' ? 'unknown' : 'inferred',
+          confidence: makeConfidence(street === 'unknown' ? 0 : 0.6),
+        },
+        board,
+        pot: null,
+        players: [
+          {
+            seat: 0,
+            isHero: true,
+            status: heroObs.length ? 'active' : 'unknown',
+            statusProvenance: heroObs.length ? 'inferred' : 'unknown',
+            stack: null,
+            bet: null,
+            holeCards: heroObs.length
+              ? heroObs
+              : [emptySlot('hero:0', 'not-visible', 0.3), emptySlot('hero:1', 'not-visible', 0.3)],
+            isDealer: null,
+          },
+        ],
+        heroSeat: 0,
+      };
+      issues.push({
+        code: 'inconsistent-observation',
+        severity: 'info',
+        message:
+          'Third-party layout: board and hero positions are inferred from card arrangement. Live analysis is disabled.',
+      });
+    }
+    mark('classify');
+  }
+
   // Stage 6 — validation.
   let cards = observations;
   if (table) {
@@ -462,7 +553,7 @@ export async function recognizeFrame(
       };
       cards = observations.map((o) => fixed.get(o.slot) ?? o);
     }
-  } else if (observations.length > 0) {
+  } else if (observations.length > 0 && sceneMode === 'none') {
     issues.push({
       code: 'missing-input',
       severity: 'info',
@@ -477,7 +568,8 @@ export async function recognizeFrame(
     ? identified.reduce((a, c) => a + c.confidence.score, 0) / identified.length
     : 0;
   let status: RecognitionStatus;
-  if (!quad) status = 'no-scene';
+  if (!quad && sceneMode !== 'retrospective') status = 'no-scene';
+  else if (sceneMode === 'retrospective') status = 'low-confidence';
   else if (
     issues.some((i) => i.severity === 'error') ||
     cards.some((c) => c.status === 'unidentified') ||
@@ -505,6 +597,7 @@ export async function recognizeFrame(
     issues,
     timings,
     classifier: classifier.kind,
+    sceneMode,
     debug: { rectified: rect, homography: H },
   };
 }

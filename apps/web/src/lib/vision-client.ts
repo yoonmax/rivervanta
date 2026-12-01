@@ -44,6 +44,7 @@ export class VisionClient {
       maxSide: number;
       rectifiedScale: number;
       calibration: Quad | null;
+      retrospective?: boolean;
       wantRectified?: boolean;
       /** Wait for the worker instead of dropping (offline analysis of recordings). */
       wait?: boolean;

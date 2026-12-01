@@ -39,6 +39,8 @@ export interface Settings {
   showOverlays: boolean;
   showLabels: boolean;
   classifier: 'template' | 'onnx';
+  /** Read third-party card designs (retrospective, positions inferred) when no RiverVanta display is found. */
+  retrospectiveReader: boolean;
   reduceMotion: 'system' | 'always';
   /** Manual calibration quad in normalised [0,1] frame coordinates (TL, TR, BR, BL). */
   calibration: [Point, Point, Point, Point] | null;
@@ -58,6 +60,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showOverlays: true,
   showLabels: true,
   classifier: 'template',
+  retrospectiveReader: true,
   reduceMotion: 'system',
   calibration: null,
   dismissedIntro: false,
@@ -70,6 +73,10 @@ export const useSettings = create<SettingsStore>()(
       set: (patch) => set(patch),
       reset: () => set({ ...DEFAULT_SETTINGS }),
     }),
-    { name: 'rivervanta.settings', version: 1 },
+    {
+      name: 'rivervanta.settings',
+      version: 2,
+      migrate: (state) => ({ ...DEFAULT_SETTINGS, ...(state as Partial<Settings>) }),
+    },
   ),
 );

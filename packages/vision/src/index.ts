@@ -9,3 +9,6 @@ export * from './synthetic';
 export * from './spec';
 export * from './benchmark';
 export * from './pipeline/onnx';
+export * from './nn/tiny-cnn';
+export * from './pipeline/faces';
+export * from './pipeline/layout';

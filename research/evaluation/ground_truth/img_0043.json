@@ -1,0 +1,411 @@
+{
+ "$comment": "Manually verified labels for frames of a private physical-camera recording (not distributed). Labels were read by visual inspection of full-resolution frames at the listed timestamps. 'board' lists face-up community cards left to right; 'hero' the bottom-seat hole cards; 'pot' the 'Total Pot' figure when legible (null otherwise).",
+ "source": "IMG_0043.MOV",
+ "capture": "physical camera (iPhone) filming another phone running a third-party poker app; 1080x1920 HEVC, 30 fps",
+ "cardStyle": "four-colour, coloured faces with white glyphs",
+ "frames": [
+  {
+   "t": 1.5,
+   "board": [
+    "Qh",
+    "9c",
+    "2h",
+    "3s"
+   ],
+   "boardFaceDown": 0,
+   "hero": [],
+   "pot": 1.65,
+   "note": "hero folded"
+  },
+  {
+   "t": 4.5,
+   "board": [
+    "Qh",
+    "9c",
+    "2h",
+    "3s"
+   ],
+   "boardFaceDown": 0,
+   "hero": [],
+   "pot": 1.65,
+   "note": "hero folded"
+  },
+  {
+   "t": 7.5,
+   "board": [
+    "Qh",
+    "9c",
+    "2h",
+    "3s"
+   ],
+   "boardFaceDown": 0,
+   "hero": [],
+   "pot": 2.65,
+   "note": "hero folded"
+  },
+  {
+   "t": 10.5,
+   "board": [
+    "Qh",
+    "9c",
+    "2h",
+    "3s"
+   ],
+   "boardFaceDown": 1,
+   "hero": [],
+   "pot": 2.65,
+   "note": "fifth board card face-down during deal animation; hero folded"
+  },
+  {
+   "t": 13.5,
+   "board": [
+    "Qh",
+    "9c",
+    "2h",
+    "3s"
+   ],
+   "boardFaceDown": 1,
+   "hero": [],
+   "pot": null,
+   "note": "fifth board card face-down during deal animation; hero folded"
+  },
+  {
+   "t": 16.5,
+   "board": [
+    "Qh",
+    "9c",
+    "2h",
+    "3s"
+   ],
+   "boardFaceDown": 1,
+   "hero": [],
+   "pot": null,
+   "note": "fifth board card face-down during deal animation; hero folded"
+  },
+  {
+   "t": 19.5,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 0.15
+  },
+  {
+   "t": 22.5,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 0.15
+  },
+  {
+   "t": 25.5,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 0.15
+  },
+  {
+   "t": 28.5,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 0.15
+  },
+  {
+   "t": 31.5,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 0.45
+  },
+  {
+   "t": 34.5,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 0.45
+  },
+  {
+   "t": 37.5,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 1.45
+  },
+  {
+   "t": 40.5,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 2.45
+  },
+  {
+   "t": 43.5,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 2.45
+  },
+  {
+   "t": 46.5,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 2.45
+  },
+  {
+   "t": 49.5,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 4.05
+  },
+  {
+   "t": 52.5,
+   "board": [
+    "Qd",
+    "Qs",
+    "Js"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 4.05
+  },
+  {
+   "t": 55.5,
+   "board": [
+    "Qd",
+    "Qs",
+    "Js"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 4.05
+  },
+  {
+   "t": 58.5,
+   "board": [
+    "Qd",
+    "Qs",
+    "Js"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 5.4
+  },
+  {
+   "t": 61.5,
+   "board": [
+    "Qd",
+    "Qs",
+    "Js"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 6.75
+  },
+  {
+   "t": 64.5,
+   "board": [
+    "Qd",
+    "Qs",
+    "Js"
+   ],
+   "boardFaceDown": 1,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 8.1,
+   "note": "turn card face-down during deal animation"
+  },
+  {
+   "t": 67.5,
+   "board": [
+    "Qd",
+    "Qs",
+    "Js",
+    "4c"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 8.1
+  },
+  {
+   "t": 70.5,
+   "board": [
+    "Qd",
+    "Qs",
+    "Js",
+    "4c"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 8.1
+  },
+  {
+   "t": 73.5,
+   "board": [
+    "Qd",
+    "Qs",
+    "Js",
+    "4c",
+    "Ah"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 8.1
+  },
+  {
+   "t": 76.5,
+   "board": [
+    "Qd",
+    "Qs",
+    "Js",
+    "4c",
+    "Ah"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 8.1
+  },
+  {
+   "t": 79.5,
+   "board": [
+    "Qd",
+    "Qs",
+    "Js",
+    "4c",
+    "Ah"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 10.75
+  },
+  {
+   "t": 82.5,
+   "board": [
+    "Qd",
+    "Qs",
+    "Js",
+    "4c",
+    "Ah"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 10.75
+  },
+  {
+   "t": 85.5,
+   "board": [
+    "Qd",
+    "Qs",
+    "Js",
+    "4c",
+    "Ah"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 13.4
+  },
+  {
+   "t": 88.5,
+   "board": [
+    "Qd",
+    "Qs",
+    "Js",
+    "4c",
+    "Ah"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": 13.4,
+   "note": "showdown: hero cards shown upright, some board cards dimmed"
+  },
+  {
+   "t": 91.5,
+   "board": [
+    "Qd",
+    "Qs",
+    "Js",
+    "4c",
+    "Ah"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kd",
+    "Td"
+   ],
+   "pot": null,
+   "note": "showdown: hero cards shown upright, some board cards dimmed"
+  }
+ ]
+}

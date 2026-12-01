@@ -50,3 +50,31 @@ def to_tensor(images, device="cpu") -> torch.Tensor:
     mean = torch.tensor(MEAN, device=device).view(1, 3, 1, 1)
     std = torch.tensor(STD, device=device).view(1, 3, 1, 1)
     return (x - mean) / std
+
+
+class GlyphNet(nn.Module):
+    """Rank / suit-pip / other classifier for single glyph crops (1×32×32 → 18 logits).
+
+    Deliberately small (~0.06 M parameters at the default width) so it can run in a plain
+    TypeScript engine on phones without downloading ONNX Runtime.
+    """
+
+    def __init__(self, classes: int = 18, width: tuple[int, int, int, int] = (12, 24, 48, 64)) -> None:
+        super().__init__()
+        a, b, c, d = width
+        self.features = nn.Sequential(
+            block(1, a),
+            block(a, a),
+            nn.MaxPool2d(2),  # 16
+            block(a, b),
+            block(b, b),
+            nn.MaxPool2d(2),  # 8
+            block(b, c),
+            nn.MaxPool2d(2),  # 4
+            block(c, d),
+            nn.AdaptiveAvgPool2d(1),
+        )
+        self.head = nn.Sequential(nn.Flatten(), nn.Dropout(0.1), nn.Linear(d, classes))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.head(self.features(x))

@@ -118,6 +118,7 @@ export default function Scanner() {
                 maxSide: preset.maxSide,
                 rectifiedScale: preset.rectifiedScale,
                 calibration: (useSettings.getState().calibration as Quad | null) ?? null,
+                retrospective: useSettings.getState().retrospectiveReader,
               },
             );
             if (!res || !active) return;

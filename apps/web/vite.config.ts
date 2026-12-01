@@ -59,8 +59,10 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
-        globIgnores: ['**/*.wasm', 'models/**'],
+        // The 260 KB glyph model is precached (needed offline for retrospective analysis);
+        // the larger ONNX model and WebAssembly runtime stay opt-in downloads.
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}', 'models/glyphnet-*.json'],
+        globIgnores: ['**/*.wasm', 'models/*.onnx', 'models/card-classifier-*.json'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,

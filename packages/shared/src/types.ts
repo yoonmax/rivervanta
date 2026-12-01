@@ -227,6 +227,12 @@ export interface RecognitionResult {
   readonly issues: readonly ValidationIssue[];
   readonly timings: Partial<Record<PipelineStage, number>>;
   readonly classifier: ClassifierKind;
+  /**
+   * `controlled`: RiverVanta display found (layout known).
+   * `retrospective`: third-party design read without a known layout (positions inferred).
+   * `none`: no table interpretation.
+   */
+  readonly sceneMode: 'controlled' | 'retrospective' | 'none';
 }
 
 /** A recognition result placed on an observation timeline. */

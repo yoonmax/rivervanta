@@ -1,0 +1,424 @@
+{
+  "label": "before",
+  "date": "2026-12-01T18:17:46.758Z",
+  "sources": {
+    "img_0043": {
+      "source": "IMG_0043.MOV",
+      "capture": "physical camera (iPhone) filming another phone running a third-party poker app; 1080x1920 HEVC, 30 fps",
+      "frames": 31,
+      "labelledCards": 132,
+      "cardRecall": 0,
+      "cardPrecision": null,
+      "reported": 0,
+      "boardExact": 0,
+      "boardFrames": 20,
+      "heroExact": 0,
+      "heroFrames": 25,
+      "potExact": 0,
+      "meanLatencyMs": 14.842490548387081,
+      "perFrame": [
+        {
+          "t": 1.5,
+          "truth": ["Qh", "9c", "2h", "3s"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 4.5,
+          "truth": ["Qh", "9c", "2h", "3s"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 7.5,
+          "truth": ["Qh", "9c", "2h", "3s"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 10.5,
+          "truth": ["Qh", "9c", "2h", "3s"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 13.5,
+          "truth": ["Qh", "9c", "2h", "3s"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 16.5,
+          "truth": ["Qh", "9c", "2h", "3s"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 19.5,
+          "truth": ["Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 22.5,
+          "truth": ["Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 25.5,
+          "truth": ["Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 28.5,
+          "truth": ["Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 31.5,
+          "truth": ["Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 34.5,
+          "truth": ["Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 37.5,
+          "truth": ["Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 40.5,
+          "truth": ["Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 43.5,
+          "truth": ["Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 46.5,
+          "truth": ["Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 49.5,
+          "truth": ["Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 52.5,
+          "truth": ["Qd", "Qs", "Js", "Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 55.5,
+          "truth": ["Qd", "Qs", "Js", "Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 58.5,
+          "truth": ["Qd", "Qs", "Js", "Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 61.5,
+          "truth": ["Qd", "Qs", "Js", "Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 64.5,
+          "truth": ["Qd", "Qs", "Js", "Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 67.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 70.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 73.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 76.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 79.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 82.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 85.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 88.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 91.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        }
+      ]
+    },
+    "recording3": {
+      "source": "Recording 3 (screen-recorded tablet session)",
+      "capture": "direct screen recording, 1080x1554",
+      "frames": 17,
+      "labelledCards": 67,
+      "cardRecall": 0,
+      "cardPrecision": null,
+      "reported": 0,
+      "boardExact": 0,
+      "boardFrames": 12,
+      "heroExact": 0,
+      "heroFrames": 12,
+      "potExact": 0,
+      "meanLatencyMs": 15.73977194117642,
+      "perFrame": [
+        {
+          "t": 25,
+          "truth": ["2h", "Th", "7d"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 80,
+          "truth": ["Ad", "2d", "Qc", "Ah", "Qs"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 135,
+          "truth": ["3c", "Tc", "9d"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 190,
+          "truth": ["3c", "Tc", "9d", "As"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 245,
+          "truth": ["Jh", "Jc"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 300,
+          "truth": ["As", "Jd"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 355,
+          "truth": ["Ah", "8h", "Td", "3d", "As", "Jd"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 410,
+          "truth": ["Th", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 465,
+          "truth": ["Qh", "7c", "Ad", "Jd"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 520,
+          "truth": ["Kc", "Td", "9d", "Ts", "9c"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 575,
+          "truth": ["Kc", "Td", "9d", "7c", "Qc", "Ts", "9c"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 630,
+          "truth": ["5h", "Jh", "3d", "6h", "5c"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 685,
+          "truth": ["Ah", "5d"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 740,
+          "truth": ["5c", "Tc", "Ac", "Ah", "5d"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 795,
+          "truth": ["5c", "Tc", "Ac", "Jh", "Ad", "Ah", "5d"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 850,
+          "truth": ["Ac", "6c"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 905,
+          "truth": ["Qs", "5d", "6d"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        }
+      ]
+    }
+  }
+}

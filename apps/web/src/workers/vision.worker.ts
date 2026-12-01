@@ -2,6 +2,8 @@
 import type { ClassifierKind, Quad, RecognitionResult } from '@rivervanta/shared';
 import {
   TemplateCardClassifier,
+  TinyCnn,
+  type TinyModelJson,
   recognizeFrame,
   runRecognitionBenchmark,
   type CardClassifier,
@@ -22,6 +24,8 @@ export interface ProcessRequest {
   readonly rectifiedScale: number;
   /** Normalised [0,1] calibration quad. */
   readonly calibration: Quad | null;
+  /** Run the retrospective third-party reader when no controlled display is found. */
+  readonly retrospective?: boolean;
   readonly wantRectified?: boolean;
 }
 
@@ -32,6 +36,16 @@ export interface ProcessResponse {
 }
 
 let classifier: CardClassifier = new TemplateCardClassifier();
+let glyphNet: Promise<TinyCnn | null> | null = null;
+
+/** Lazily loads the precached glyph model; failures degrade to controlled-scene-only mode. */
+function getGlyphNet(): Promise<TinyCnn | null> {
+  glyphNet ??= fetch('/models/glyphnet-v1.json')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => (j ? new TinyCnn(j as TinyModelJson) : null))
+    .catch(() => null);
+  return glyphNet;
+}
 let canvas: OffscreenCanvas | null = null;
 
 function toImage(req: ProcessRequest): RgbaImage {
@@ -72,7 +86,12 @@ serveRpc({
         mediaTime: req.mediaTime,
         source: req.source,
       },
-      { classifier, rectifiedScale: req.rectifiedScale, manualQuad },
+      {
+        classifier,
+        rectifiedScale: req.rectifiedScale,
+        manualQuad,
+        retrospective: req.retrospective ? await getGlyphNet() : null,
+      },
     );
     const { debug, ...result } = res;
     let rectified: ProcessResponse['rectified'] = null;

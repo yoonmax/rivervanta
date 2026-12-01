@@ -1,0 +1,202 @@
+{
+ "$comment": "HELD-OUT manually verified labels (not used for any tuning): frames of the private screen recording at timestamps different from recording3.json. Some hands also appear in the tuning set at other moments.",
+ "source": "Recording 3 (screen-recorded tablet session) \u2014 held-out frames",
+ "capture": "direct screen recording, 1080x1554",
+ "cardStyle": "four-colour, coloured faces with white glyphs",
+ "heldOut": true,
+ "frames": [
+  {
+   "t": 52.0,
+   "board": [
+    "Ad",
+    "2d",
+    "Qc"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Ah",
+    "Qs"
+   ],
+   "pot": 3.4
+  },
+  {
+   "t": 107.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "7h",
+    "2s"
+   ],
+   "pot": 0.75
+  },
+  {
+   "t": 162.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [],
+   "pot": null,
+   "note": "profile overlay covers the table: no cards visible"
+  },
+  {
+   "t": 217.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Jh",
+    "Jc"
+   ],
+   "pot": 0.15
+  },
+  {
+   "t": 272.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Jh",
+    "Jc"
+   ],
+   "pot": 12.65
+  },
+  {
+   "t": 327.0,
+   "board": [
+    "Ah",
+    "8h",
+    "Td"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "As",
+    "Jd"
+   ],
+   "pot": 2
+  },
+  {
+   "t": 382.0,
+   "board": [
+    "Ah",
+    "8h",
+    "Td",
+    "3d"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "As",
+    "Jd"
+   ],
+   "pot": 27.7
+  },
+  {
+   "t": 437.0,
+   "board": [
+    "Qh",
+    "7c",
+    "Ad"
+   ],
+   "boardFaceDown": 0,
+   "hero": [],
+   "pot": 12.65,
+   "note": "hero folded (dimmed)"
+  },
+  {
+   "t": 492.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Ts",
+    "9c"
+   ],
+   "pot": 0.85
+  },
+  {
+   "t": 547.0,
+   "board": [
+    "Kc",
+    "Td",
+    "9d",
+    "7c"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Ts",
+    "9c"
+   ],
+   "pot": 10
+  },
+  {
+   "t": 602.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "6h",
+    "5c"
+   ],
+   "pot": 0.45
+  },
+  {
+   "t": 657.0,
+   "board": [
+    "5h",
+    "Jh",
+    "3d",
+    "Ts"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "6h",
+    "5c"
+   ],
+   "pot": 2.8
+  },
+  {
+   "t": 712.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Ah",
+    "5d"
+   ],
+   "pot": 1.3
+  },
+  {
+   "t": 767.0,
+   "board": [
+    "5c",
+    "Tc",
+    "Ac",
+    "Jh",
+    "Ad"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Ah",
+    "5d"
+   ],
+   "pot": 10.4
+  },
+  {
+   "t": 822.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Ac",
+    "6c"
+   ],
+   "pot": 0.15
+  },
+  {
+   "t": 877.0,
+   "board": [
+    "Qs",
+    "5d",
+    "6d"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Ac",
+    "6c"
+   ],
+   "pot": 5.35
+  }
+ ]
+}

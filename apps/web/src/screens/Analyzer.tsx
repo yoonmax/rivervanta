@@ -224,6 +224,7 @@ export default function Analyzer() {
         maxSide: preset.maxSide,
         rectifiedScale: preset.rectifiedScale,
         calibration: null,
+        retrospective: true,
         wait: true,
       },
     );
@@ -340,6 +341,7 @@ export default function Analyzer() {
         maxSide: preset.maxSide,
         rectifiedScale: preset.rectifiedScale,
         calibration: null,
+        retrospective: true,
         wait: true,
       },
     );

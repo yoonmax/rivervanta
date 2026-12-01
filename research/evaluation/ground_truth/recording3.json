@@ -1,0 +1,223 @@
+{
+ "$comment": "Manually verified labels for frames of a private screen recording (not distributed). Hole cards of a folded hero are dimmed and excluded.",
+ "source": "Recording 3 (screen-recorded tablet session)",
+ "capture": "direct screen recording, 1080x1554",
+ "cardStyle": "four-colour, coloured faces with white glyphs",
+ "frames": [
+  {
+   "t": 25.0,
+   "board": [
+    "2h",
+    "Th",
+    "7d"
+   ],
+   "boardFaceDown": 0,
+   "hero": [],
+   "pot": 19.5,
+   "note": "hero folded (dimmed)"
+  },
+  {
+   "t": 80.0,
+   "board": [
+    "Ad",
+    "2d",
+    "Qc"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Ah",
+    "Qs"
+   ],
+   "pot": 31.25
+  },
+  {
+   "t": 135.0,
+   "board": [
+    "3c",
+    "Tc",
+    "9d"
+   ],
+   "boardFaceDown": 0,
+   "hero": [],
+   "pot": 3.1,
+   "note": "hero folded (dimmed)"
+  },
+  {
+   "t": 190.0,
+   "board": [
+    "3c",
+    "Tc",
+    "9d",
+    "As"
+   ],
+   "boardFaceDown": 0,
+   "hero": [],
+   "pot": 11.3,
+   "note": "hero folded (dimmed)"
+  },
+  {
+   "t": 245.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Jh",
+    "Jc"
+   ],
+   "pot": 7.85
+  },
+  {
+   "t": 300.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "As",
+    "Jd"
+   ],
+   "pot": 0.55
+  },
+  {
+   "t": 355.0,
+   "board": [
+    "Ah",
+    "8h",
+    "Td",
+    "3d"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "As",
+    "Jd"
+   ],
+   "pot": 8
+  },
+  {
+   "t": 410.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Th",
+    "Td"
+   ],
+   "pot": 0.75
+  },
+  {
+   "t": 465.0,
+   "board": [
+    "Qh",
+    "7c",
+    "Ad",
+    "Jd"
+   ],
+   "boardFaceDown": 0,
+   "hero": [],
+   "pot": 51.15,
+   "note": "hero folded (dimmed)"
+  },
+  {
+   "t": 520.0,
+   "board": [
+    "Kc",
+    "Td",
+    "9d"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Ts",
+    "9c"
+   ],
+   "pot": 1.25
+  },
+  {
+   "t": 575.0,
+   "board": [
+    "Kc",
+    "Td",
+    "9d",
+    "7c",
+    "Qc"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Ts",
+    "9c"
+   ],
+   "pot": 15
+  },
+  {
+   "t": 630.0,
+   "board": [
+    "5h",
+    "Jh",
+    "3d"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "6h",
+    "5c"
+   ],
+   "pot": 1.7
+  },
+  {
+   "t": 685.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Ah",
+    "5d"
+   ],
+   "pot": 0.65
+  },
+  {
+   "t": 740.0,
+   "board": [
+    "5c",
+    "Tc",
+    "Ac"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Ah",
+    "5d"
+   ],
+   "pot": 4.5
+  },
+  {
+   "t": 795.0,
+   "board": [
+    "5c",
+    "Tc",
+    "Ac",
+    "Jh",
+    "Ad"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Ah",
+    "5d"
+   ],
+   "pot": 20.8
+  },
+  {
+   "t": 850.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Ac",
+    "6c"
+   ],
+   "pot": 2.35
+  },
+  {
+   "t": 905.0,
+   "board": [
+    "Qs",
+    "5d",
+    "6d"
+   ],
+   "boardFaceDown": 0,
+   "hero": [],
+   "pot": 9.35,
+   "note": "hero folded (dimmed)"
+  }
+ ]
+}
