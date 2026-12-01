@@ -43,6 +43,14 @@ export interface CaptureOptions {
   }[];
   readonly background?: readonly [number, number, number];
   readonly seed?: number;
+  /** Display margin used for the random quad (fraction of frame; default 0.08). */
+  readonly margin?: number;
+  /** Camera roll in degrees applied to the display quad (about the frame centre). */
+  readonly rotation?: number;
+  /** Directional motion blur length in pixels (horizontal shake). */
+  readonly motionBlur?: number;
+  /** Radial exposure fall-off strength (0 = none, 0.5 = corners at half brightness). */
+  readonly vignette?: number;
 }
 
 export function randomQuad(
@@ -102,11 +110,46 @@ export function boxBlur(img: RgbaImage, radius: number): RgbaImage {
   return out;
 }
 
+/** Box filter along x only: approximates horizontal camera shake. */
+export function horizontalBlur(img: RgbaImage, length: number): RgbaImage {
+  const { width: w, height: h } = img;
+  const out = createRgba(w, h);
+  const d = img.data;
+  const o = out.data;
+  const r = Math.floor(length / 2);
+  for (let y = 0; y < h; y++) {
+    for (let c = 0; c < 3; c++) {
+      let acc = 0;
+      for (let k = -r; k <= r; k++) acc += d[(y * w + Math.min(w - 1, Math.max(0, k))) * 4 + c]!;
+      for (let x = 0; x < w; x++) {
+        o[(y * w + x) * 4 + c] = acc / (2 * r + 1);
+        acc +=
+          d[(y * w + Math.min(w - 1, x + r + 1)) * 4 + c]! -
+          d[(y * w + Math.max(0, x - r)) * 4 + c]!;
+      }
+    }
+  }
+  for (let i = 3; i < o.length; i += 4) o[i] = 255;
+  return out;
+}
+
 /** Simulates photographing `display` with a camera. */
 export function simulateCapture(display: RgbaImage, opts: CaptureOptions): RgbaImage {
   const seed = opts.seed ?? 1;
   const rng = createRng(seed ^ 0x9e3779b9);
-  const quad = opts.quad ?? randomQuad(opts.width, opts.height, opts.perspective ?? 0.03, seed);
+  let quad =
+    opts.quad ??
+    randomQuad(opts.width, opts.height, opts.perspective ?? 0.03, seed, opts.margin ?? 0.08);
+  if (opts.rotation) {
+    const a = (opts.rotation * Math.PI) / 180;
+    const cx = opts.width / 2;
+    const cy = opts.height / 2;
+    const rot = (p: Point): Point => ({
+      x: cx + (p.x - cx) * Math.cos(a) - (p.y - cy) * Math.sin(a),
+      y: cy + (p.x - cx) * Math.sin(a) + (p.y - cy) * Math.cos(a),
+    });
+    quad = [rot(quad[0]), rot(quad[1]), rot(quad[2]), rot(quad[3])];
+  }
   const srcCorners: Point[] = [
     { x: 0, y: 0 },
     { x: display.width, y: 0 },
@@ -140,6 +183,8 @@ export function simulateCapture(display: RgbaImage, opts: CaptureOptions): RgbaI
   }
 
   if (opts.blur && opts.blur > 0) img = boxBlur(boxBlur(img, opts.blur), opts.blur);
+  if (opts.motionBlur && opts.motionBlur > 1)
+    img = horizontalBlur(img, Math.round(opts.motionBlur));
 
   const gain = opts.gain ?? 1;
   const bias = opts.bias ?? 0;
@@ -149,18 +194,31 @@ export function simulateCapture(display: RgbaImage, opts: CaptureOptions): RgbaI
   const glare = opts.glare;
   const d = img.data;
   const needsPixelPass =
-    gain !== 1 || bias !== 0 || gamma !== 1 || noise > 0 || glare || tint.some((t) => t !== 1);
+    !!opts.vignette ||
+    gain !== 1 ||
+    bias !== 0 ||
+    gamma !== 1 ||
+    noise > 0 ||
+    glare ||
+    tint.some((t) => t !== 1);
   if (needsPixelPass) {
     for (let y = 0; y < img.height; y++) {
       for (let x = 0; x < img.width; x++) {
         const k = (y * img.width + x) * 4;
         let g = 0;
+        const vig = opts.vignette
+          ? 1 -
+            (opts.vignette *
+              (((x - img.width / 2) / (img.width / 2)) ** 2 +
+                ((y - img.height / 2) / (img.height / 2)) ** 2)) /
+              2
+          : 1;
         if (glare) {
           const dist2 = ((x - glare.x) ** 2 + (y - glare.y) ** 2) / (glare.radius * glare.radius);
           g = glare.strength * Math.exp(-dist2 * 2);
         }
         for (let c = 0; c < 3; c++) {
-          let v = (d[k + c]! * gain * tint[c]! + bias) / 255;
+          let v = (d[k + c]! * gain * vig * tint[c]! + bias) / 255;
           v = Math.max(0, v) ** gamma * 255;
           if (noise > 0) {
             // Sum of uniforms ≈ normal (Irwin–Hall, n = 3).

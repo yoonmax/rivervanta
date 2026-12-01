@@ -16,6 +16,7 @@ const gt = JSON.parse(
 let tp = 0,
   fp = 0,
   tn = 0;
+const tsum = { planes: 0, components: 0, regions: 0, classify: 0, total: 0 };
 const missed: Record<string, number> = {};
 const wrong: Record<string, number> = {};
 for (const f of gt.frames) {
@@ -35,6 +36,9 @@ for (const f of gt.frames) {
     net,
   );
   const ms = performance.now() - t0;
+  for (const k of ['planes', 'components', 'regions', 'classify'] as const)
+    tsum[k] += res.timings[k];
+  tsum.total += ms;
   const truth = [...f.board, ...f.hero];
   const got = res.cards.map(
     (c) =>
@@ -70,6 +74,10 @@ for (const f of gt.frames) {
     `| glyphs ${res.glyphCandidates} regions ${res.regions} ${ms.toFixed(0)}ms`,
   );
 }
+console.log(
+  'mean ms',
+  Object.fromEntries(Object.entries(tsum).map(([k, v]) => [k, +(v / gt.frames.length).toFixed(1)])),
+);
 console.log('missed', JSON.stringify(missed), 'wrong', JSON.stringify(wrong));
 console.log(`recall ${tp}/${tn} = ${((tp / tn) * 100).toFixed(1)}%  false ${fp}`);
 void readdirSync;

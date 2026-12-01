@@ -38,6 +38,8 @@ export interface FaceReaderResult {
   readonly glyphCandidates: number;
   readonly regions: number;
   readonly classified: number;
+  /** Stage timings in ms (planes, glyph components, face regions, classification). */
+  readonly timings: { planes: number; components: number; regions: number; classify: number };
 }
 
 const RANK_CODES = ['2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K', 'A'] as const;
@@ -343,7 +345,10 @@ export function readFaceCards(
   opts: FaceReaderOptions = {},
 ): FaceReaderResult {
   const minRankP = opts.minRankProbability ?? 0.6;
+  const clock = (): number => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const T0 = clock();
   const p = planes(img);
+  const T1 = clock();
   const n = p.w * p.h;
   const maxSide = Math.max(p.w, p.h);
   const minH = Math.max(7, maxSide * 0.0045);
@@ -368,6 +373,7 @@ export function readFaceCards(
     (c) => c.box.height >= minH && c.box.height <= maxH && c.box.width <= c.box.height * 2.2,
   );
 
+  const T2 = clock();
   const regionId = new Int32Array(n);
   const buf = new Float32Array(GLYPH * GLYPH);
   const cards: FaceCard[] = [];
@@ -443,6 +449,7 @@ export function readFaceCards(
     }
   }
 
+  const T3 = clock();
   for (const r of regions.values()) {
     // Rank candidates: glyphs in the upper 45 % of the region; merge adjacent pairs ("10").
     const top = r.glyphs
@@ -466,7 +473,17 @@ export function readFaceCards(
           pairs.push({ merged: union(a, b), a, b });
         }
       }
-    const results = candidates.map((b) => classify(net, p, b, false, buf));
+    const cache = new Map<BoundingBox, Classified>();
+    const cls = (b: BoundingBox): Classified => {
+      let hit = cache.get(b);
+      if (!hit) {
+        hit = classify(net, p, b, false, buf);
+        cache.set(b, hit);
+        classified++;
+      }
+      return hit;
+    };
+    const results = candidates.map(cls);
     // Structural evidence for "10", the only two-glyph rank: a narrow "1" followed by a glyph of
     // similar height, where neither component reads as a rank on its own.
     for (const pair of pairs) {
@@ -482,13 +499,18 @@ export function readFaceCards(
         results[results.indexOf(merged)] = { ...merged, rankP: boosted };
       }
     }
-    classified += results.length;
-    // Pip evidence from all glyphs in the region.
+    // Pip evidence (only needed when some rank is plausible); stop at the first pip that
+    // agrees with the face colour.
     const pipVotes = [0, 0, 0, 0];
-    for (const g of r.glyphs) {
-      const res = classify(net, p, g.box, false, buf);
-      classified++;
-      if (res.pipP > 0.6) pipVotes[res.pip]! += res.pipP;
+    if (results.some((x) => x.rankP >= minRankP * 0.4)) {
+      const byArea = [...r.glyphs].sort((a, b) => b.area - a.area);
+      for (const g of byArea) {
+        const res = cls(g.box);
+        if (res.pipP > 0.6) {
+          pipVotes[res.pip]! += res.pipP;
+          if (PIP_SUITS[res.pip] === r.suit) break;
+        }
+      }
     }
     const pipSuit = pipVotes.indexOf(Math.max(...pipVotes));
     const pipAgree = pipVotes[pipSuit]! > 0 ? PIP_SUITS[pipSuit] === r.suit : null;
@@ -560,5 +582,12 @@ export function readFaceCards(
         });
       });
   }
-  return { cards, glyphCandidates: comps.length, regions: regions.size, classified };
+  const T4 = clock();
+  return {
+    cards,
+    glyphCandidates: comps.length,
+    regions: regions.size,
+    classified,
+    timings: { planes: T1 - T0, components: T2 - T1, regions: T3 - T2, classify: T4 - T3 },
+  };
 }

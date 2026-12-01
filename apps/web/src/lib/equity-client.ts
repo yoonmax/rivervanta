@@ -1,5 +1,10 @@
 import { WorkerClient } from './rpc';
-import type { LabRequest, LabResponse } from '../workers/equity.worker';
+import type {
+  LabRequest,
+  LabResponse,
+  RiverRequest,
+  RiverResponse,
+} from '../workers/equity.worker';
 
 let client: WorkerClient | null = null;
 function get(): WorkerClient {
@@ -27,4 +32,8 @@ export function sensitivity(req: {
     'sensitivity',
     req,
   );
+}
+
+export function solveRiverSpot(req: RiverRequest): Promise<RiverResponse> {
+  return get().call<RiverResponse>('river', req);
 }

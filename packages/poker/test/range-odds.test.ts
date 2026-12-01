@@ -13,6 +13,7 @@ import {
   rangeComboCount,
   rangeCombos,
   strongestFraction,
+  expectedHandStrength,
   topPercentRange,
 } from '../src';
 
@@ -113,5 +114,28 @@ describe('continuing range model', () => {
     expect(w).toBeCloseTo(total * 0.25, 6);
     // Sets of kings rank first.
     expect(kept[0]!.c1 >> 2).toBe(11);
+  });
+});
+
+describe('expected hand strength', () => {
+  it('ranks a strong draw above a weak made hand on the flop', () => {
+    const board = ints('Ah 7h 2c');
+    const [flushDraw, bottomPair] = expectedHandStrength(
+      [
+        { c1: ints('Kh')[0]!, c2: ints('Qh')[0]!, weight: 1 },
+        { c1: ints('3d')[0]!, c2: ints('2d')[0]!, weight: 1 },
+      ],
+      board,
+      600,
+    );
+    expect(flushDraw!).toBeGreaterThan(bottomPair!);
+  });
+  it('is exact-ish on the river (nuts ≈ 1)', () => {
+    const [nuts] = expectedHandStrength(
+      [{ c1: ints('Ks')[0]!, c2: ints('Qs')[0]!, weight: 1 }],
+      ints('As Js Ts 2d 3c'),
+      300,
+    );
+    expect(nuts!).toBeCloseTo(1, 5);
   });
 });

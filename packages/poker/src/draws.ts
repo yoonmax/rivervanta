@@ -86,10 +86,69 @@ export function analyseDraws(
 }
 
 /**
- * Keeps the strongest `keepFraction` of a range (by weight), ranked by current made-hand
- * value on the board, or by preflop equity before the flop. Used to model a
- * "continuing range" for a stated fold frequency. This is a simplifying assumption:
- * real opponents also continue with draws and bluff-catchers.
+ * Expected hand strength of each combo on a flop/turn/river: its equity against one uniformly
+ * random hand over random run-outs (seeded Monte Carlo; exact on the river). Unlike made-hand
+ * value alone, this ranks strong draws above weak made hands.
+ */
+export function expectedHandStrength(
+  combos: readonly Combo[],
+  board: readonly number[],
+  trials = 160,
+  seed = 17,
+): Float64Array {
+  const out = new Float64Array(combos.length);
+  let state = seed >>> 0;
+  const rand = (n: number): number => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return Math.floor((state / 4294967296) * n);
+  };
+  const need = 5 - board.length;
+  const hand = new Array<number>(7);
+  const opp = new Array<number>(7);
+  combos.forEach((c, idx) => {
+    const used = new Uint8Array(52);
+    used[c.c1] = 1;
+    used[c.c2] = 1;
+    board.forEach((b) => (used[b] = 1));
+    const free: number[] = [];
+    for (let k = 0; k < 52; k++) if (!used[k]) free.push(k);
+    let score = 0;
+    for (let t = 0; t < trials; t++) {
+      // Partial Fisher–Yates over the free cards: 2 opponent cards + the remaining board.
+      const pool = free.slice();
+      const draw = (): number => {
+        const k = rand(pool.length);
+        const v = pool[k]!;
+        pool[k] = pool[pool.length - 1]!;
+        pool.pop();
+        return v;
+      };
+      const o1 = draw();
+      const o2 = draw();
+      const run = Array.from({ length: need }, draw);
+      const full = [...board, ...run];
+      hand[0] = c.c1;
+      hand[1] = c.c2;
+      opp[0] = o1;
+      opp[1] = o2;
+      for (let k = 0; k < 5; k++) {
+        hand[2 + k] = full[k]!;
+        opp[2 + k] = full[k]!;
+      }
+      const a = evaluateInts(hand, 7);
+      const b = evaluateInts(opp, 7);
+      score += a > b ? 1 : a === b ? 0.5 : 0;
+    }
+    out[idx] = score / trials;
+  });
+  return out;
+}
+
+/**
+ * Keeps the strongest `keepFraction` of a range (by weight). Postflop, combos are ranked by
+ * expected hand strength (equity vs a random hand over the remaining run-outs), so draws keep
+ * continuing; preflop, by all-in equity versus a random hand. Models a "continuing range" for
+ * a stated fold frequency; real opponents also mix and slow-play, so this is an assumption.
  */
 export function strongestFraction(
   combos: readonly Combo[],
@@ -98,12 +157,10 @@ export function strongestFraction(
 ): Combo[] {
   const k = Math.min(1, Math.max(0, keepFraction));
   if (k >= 1) return [...combos];
-  const scored = combos.map((c) => ({
+  const ehs = board.length >= 3 ? expectedHandStrength(combos, board) : null;
+  const scored = combos.map((c, i) => ({
     c,
-    s:
-      board.length >= 3
-        ? evaluateInts([c.c1, c.c2, ...board])
-        : (PREFLOP_EQUITY.get(classOfCombo(c.c1, c.c2)) ?? 0),
+    s: ehs ? ehs[i]! : (PREFLOP_EQUITY.get(classOfCombo(c.c1, c.c2)) ?? 0),
   }));
   scored.sort((a, b) => b.s - a.s);
   const total = combos.reduce((acc, c) => acc + c.weight, 0);

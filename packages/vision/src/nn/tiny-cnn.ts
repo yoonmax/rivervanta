@@ -137,7 +137,12 @@ export class TinyCnn {
   }
 }
 
-/** 3×3 convolution, stride 1, zero padding 1. Weights laid out [out][in][3][3]. */
+let padBuf = new Float32Array(0);
+
+/**
+ * 3×3 convolution, stride 1, zero padding 1. Weights laid out [out][in][3][3].
+ * Input planes are copied once into a zero-padded buffer so the inner loop is branch-free.
+ */
 function conv3x3(
   input: Float32Array,
   output: Float32Array,
@@ -149,11 +154,21 @@ function conv3x3(
   relu: boolean,
 ): void {
   const n = s * s;
+  const sp = s + 2;
+  const np = sp * sp;
+  if (padBuf.length < cin * np) padBuf = new Float32Array(cin * np);
+  const P = padBuf;
+  P.fill(0, 0, cin * np);
+  for (let i = 0; i < cin; i++) {
+    const ib = i * n;
+    const pb = i * np + sp + 1;
+    for (let y = 0; y < s; y++) P.set(input.subarray(ib + y * s, ib + y * s + s), pb + y * sp);
+  }
   for (let o = 0; o < cout; o++) {
     const ob = o * n;
     output.fill(b[o]!, ob, ob + n);
     for (let i = 0; i < cin; i++) {
-      const ib = i * n;
+      const pb = i * np;
       const wb = (o * cin + i) * 9;
       const w0 = w[wb]!,
         w1 = w[wb + 1]!,
@@ -165,27 +180,21 @@ function conv3x3(
         w7 = w[wb + 7]!,
         w8 = w[wb + 8]!;
       for (let y = 0; y < s; y++) {
-        const up = y > 0;
-        const down = y < s - 1;
-        const r = ib + y * s;
-        for (let x = 0; x < s; x++) {
-          const left = x > 0;
-          const right = x < s - 1;
-          const p = r + x;
-          let acc = w4 * input[p]!;
-          if (left) acc += w3 * input[p - 1]!;
-          if (right) acc += w5 * input[p + 1]!;
-          if (up) {
-            acc += w1 * input[p - s]!;
-            if (left) acc += w0 * input[p - s - 1]!;
-            if (right) acc += w2 * input[p - s + 1]!;
-          }
-          if (down) {
-            acc += w7 * input[p + s]!;
-            if (left) acc += w6 * input[p + s - 1]!;
-            if (right) acc += w8 * input[p + s + 1]!;
-          }
-          output[ob + y * s + x]! += acc;
+        let r0 = pb + y * sp;
+        let r1 = r0 + sp;
+        let r2 = r1 + sp;
+        let q = ob + y * s;
+        for (let x = 0; x < s; x++, r0++, r1++, r2++, q++) {
+          output[q]! +=
+            w0 * P[r0]! +
+            w1 * P[r0 + 1]! +
+            w2 * P[r0 + 2]! +
+            w3 * P[r1]! +
+            w4 * P[r1 + 1]! +
+            w5 * P[r1 + 2]! +
+            w6 * P[r2]! +
+            w7 * P[r2 + 1]! +
+            w8 * P[r2 + 2]!;
         }
       }
     }

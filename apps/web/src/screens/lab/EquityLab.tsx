@@ -25,6 +25,7 @@ import { PlayingCard } from '../../components/PlayingCard';
 import { RangeGrid } from '../../components/RangeGrid';
 import { BarList, EquityBar, LineChart } from '../../components/charts';
 import { analyseLab, sensitivity } from '../../lib/equity-client';
+import { RiverSolver } from './RiverSolver';
 import { cardLabel, chips, ms, pct } from '../../lib/format';
 import type { LabResponse } from '../../workers/equity.worker';
 
@@ -741,6 +742,20 @@ export function EquityLab({ preset }: { readonly preset?: LabPreset | null }) {
             </div>
           </Panel>
         )}
+
+        {variant === 'nlhe' &&
+          boardCards.length === 5 &&
+          heroCards.length === 2 &&
+          villains.length === 1 &&
+          !villains[0]!.hand && (
+            <RiverSolver
+              board={boardCards.map(cardToInt)}
+              hero={heroCards.map(cardToInt)}
+              villainRange={villains[0]!.range}
+              pot={pot}
+              stack={stack}
+            />
+          )}
 
         {sens && (
           <Panel>

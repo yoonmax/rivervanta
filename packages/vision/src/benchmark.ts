@@ -54,6 +54,33 @@ export const BENCHMARK_CONDITIONS: readonly BenchmarkCondition[] = [
     label: 'Low resolution (640×360)',
     capture: { width: 640, height: 360, perspective: 0.03, noise: 3 },
   },
+  // Physical-camera conditions observed in real phone-to-phone footage.
+  {
+    id: 'roll',
+    label: 'Camera roll (12°)',
+    capture: { width: 1280, height: 720, perspective: 0.02, rotation: 12, margin: 0.17, noise: 3 },
+  },
+  {
+    id: 'shake',
+    label: 'Motion blur (8 px shake)',
+    capture: { width: 1280, height: 720, perspective: 0.03, motionBlur: 8, noise: 3 },
+  },
+  {
+    id: 'finger',
+    label: 'Finger over a corner marker',
+    capture: {
+      width: 1280,
+      height: 720,
+      perspective: 0.02,
+      noise: 3,
+      occlusions: [{ x: 1100, y: 520, w: 180, h: 200, color: [120, 84, 70] }],
+    },
+  },
+  {
+    id: 'vignette',
+    label: 'Uneven lighting (vignette)',
+    capture: { width: 1280, height: 720, perspective: 0.03, vignette: 0.6, noise: 4 },
+  },
 ];
 
 export interface ConditionMetrics {

@@ -6,6 +6,8 @@ import {
   type Quad,
 } from '@rivervanta/shared';
 import {
+  applyHomography,
+  computeHomography,
   connectedComponents,
   histogram,
   isConvexQuad,
@@ -20,7 +22,7 @@ import {
   type Component,
 } from '../image/ops';
 import type { RgbaImage } from '../image/types';
-import { MARKER_INNER_RATIO } from '../spec';
+import { CODE_STRIP, MARKER_CENTERS, MARKER_INNER_RATIO, decodeSessionBits } from '../spec';
 
 /* ------------------------------------------------------------------ */
 /* Stage 2 — frame quality                                             */
@@ -88,6 +90,10 @@ export function assessQuality(img: RgbaImage): FrameQuality {
 
 export interface MarkerDetection {
   readonly quad: Quad | null;
+  /** Number of corners estimated rather than observed (0 or 1). */
+  readonly estimatedCorners?: number;
+  /** True when the session signature decoded through this quad. */
+  readonly verified?: boolean;
   readonly candidates: readonly Component[];
   readonly confidence: number;
   /** Threshold used on the min-channel image. */
@@ -118,9 +124,10 @@ function lumaAt(img: RgbaImage, x: number, y: number): number {
 function markerScore(c: Component, img: RgbaImage, threshold: number, minArea: number): number {
   const { box } = c;
   const aspect = box.width / box.height;
-  if (c.area < minArea || aspect < 0.7 || aspect > 1.45) return 0;
+  // Keystone and camera roll turn the square ring into a skewed quadrilateral.
+  if (c.area < minArea || aspect < 0.6 || aspect > 1.7) return 0;
   const expectedFill = 1 - MARKER_INNER_RATIO * MARKER_INNER_RATIO;
-  if (c.fill < expectedFill - 0.2 || c.fill > expectedFill + 0.13) return 0;
+  if (c.fill < expectedFill - 0.3 || c.fill > expectedFill + 0.13) return 0;
   const cx = box.x + box.width / 2;
   const cy = box.y + box.height / 2;
   const inner: number[] = [];
@@ -141,10 +148,49 @@ function markerScore(c: Component, img: RgbaImage, threshold: number, minArea: n
     ring.push(lumaAt(img, cx + fx * box.width, cy + fy * box.height));
   }
   // Contrast is judged locally (ring vs. centre) so that glare does not break detection.
-  const ringMin = Math.min(...ring);
-  const innerMax = Math.max(...inner);
-  if (ring.filter((v) => v >= threshold * 0.9).length < 7 || innerMax > ringMin * 0.7) return 0;
+  // Robust statistics: under keystone some fixed sample points land off the ring.
+  const ringMedian = [...ring].sort((p, q) => p - q)[ring.length >> 1]!;
+  const innerMean = inner.reduce((p, q) => p + q, 0) / inner.length;
+  if (ring.filter((v) => v >= threshold * 0.9).length < 5 || innerMean > ringMedian * 0.6) return 0;
   return (1 - Math.abs(Math.log(aspect)) * 2) * (1 - Math.abs(c.fill - expectedFill) * 2);
+}
+
+/**
+ * Completes a display quad from three visible markers (one hidden by a finger, glare or the
+ * frame edge) by parallelogram completion. The estimate is only accepted when the result is
+ * convex with a plausible 16:9-ish shape; the session signature then verifies it.
+ */
+export function completeQuad(
+  points: readonly Point[],
+  areas: readonly number[],
+  frame: { width: number; height: number },
+): Quad | null {
+  if (points.length !== 3) return null;
+  if (Math.min(...areas) / Math.max(...areas) < 0.25) return null;
+  let best: { quad: Quad; err: number } | null = null;
+  for (let k = 0; k < 3; k++) {
+    // points[k] is the vertex opposite the missing corner.
+    const b = points[k]!;
+    const a = points[(k + 1) % 3]!;
+    const c = points[(k + 2) % 3]!;
+    const d = { x: a.x + c.x - b.x, y: a.y + c.y - b.y };
+    if (
+      d.x < -frame.width * 0.25 ||
+      d.y < -frame.height * 0.25 ||
+      d.x > frame.width * 1.25 ||
+      d.y > frame.height * 1.25
+    )
+      continue;
+    const quad = orderQuad([a, b, c, d]);
+    if (!isConvexQuad(quad)) continue;
+    const top = Math.hypot(quad[1].x - quad[0].x, quad[1].y - quad[0].y);
+    const left = Math.hypot(quad[3].x - quad[0].x, quad[3].y - quad[0].y);
+    const ratio = top / Math.max(1, left);
+    const err = Math.abs(Math.log(ratio / (16 / 9)));
+    if (err > 0.5) continue;
+    if (!best || err < best.err) best = { quad, err };
+  }
+  return best?.quad ?? null;
 }
 
 /**
@@ -165,34 +211,90 @@ export function detectMarkers(img: RgbaImage, maxSide = 640): MarkerDetection {
   const inv = 1 / scale;
   const toFull = (p: Point): Point => ({ x: p.x * inv, y: p.y * inv });
 
-  if (cands.length < 4) {
-    return { quad: null, candidates: cands, confidence: 0, threshold };
-  }
-  // Choose the 4 candidates with similar size forming the largest convex quad.
+  // Enumerate geometric hypotheses (4 observed markers, or 3 + one completed corner), rank
+  // them, and accept the first whose checksummed session signature decodes. Verification
+  // makes the search robust to false marker candidates (cards, glare, fingers).
   const pool = [...scored]
     .sort((a, b) => b.score - a.score)
     .slice(0, 8)
     .map((x) => x.c);
-  let best: { quad: Quad; score: number } | null = null;
+  const hypotheses: { quad: Quad; score: number; estimated: number }[] = [];
   for (let a = 0; a < pool.length; a++)
     for (let b = a + 1; b < pool.length; b++)
-      for (let c = b + 1; c < pool.length; c++)
+      for (let c = b + 1; c < pool.length; c++) {
+        const tri = [pool[a]!, pool[b]!, pool[c]!];
+        const est = completeQuad(
+          tri.map((t) => t.centroid),
+          tri.map((t) => t.area),
+          work,
+        );
+        if (est) hypotheses.push({ quad: est, score: quadArea(est) * 0.6, estimated: 1 });
         for (let d = c + 1; d < pool.length; d++) {
-          const set = [pool[a]!, pool[b]!, pool[c]!, pool[d]!];
+          const set = [...tri, pool[d]!];
           const areas = set.map((s) => s.area);
           const sizeRatio = Math.min(...areas) / Math.max(...areas);
           if (sizeRatio < 0.25) continue;
           const quad = orderQuad(set.map((s) => s.centroid));
           if (!isConvexQuad(quad)) continue;
-          const area = quadArea(quad);
-          const score = area * (0.5 + 0.5 * sizeRatio);
-          if (!best || score > best.score) best = { quad, score };
+          hypotheses.push({ quad, score: quadArea(quad) * (0.5 + 0.5 * sizeRatio), estimated: 0 });
         }
+      }
+  hypotheses.sort((p, q) => q.score - p.score);
+  for (const h of hypotheses.slice(0, 40)) {
+    if (signatureFromQuad(work, h.quad) !== null) {
+      return {
+        quad: h.quad.map(toFull) as unknown as Quad,
+        candidates: cands,
+        confidence: h.estimated ? 0.7 : 0.95,
+        threshold,
+        estimatedCorners: h.estimated,
+        verified: true,
+      };
+    }
+  }
+  // No verified hypothesis: fall back to the best fully observed quad (unverified display).
+  const best = hypotheses.find((h) => h.estimated === 0);
   if (!best) return { quad: null, candidates: cands, confidence: 0, threshold };
-  const fullQuad = best.quad.map(toFull) as unknown as Quad;
   const coverage = quadArea(best.quad) / (work.width * work.height);
-  const confidence = Math.min(1, 0.5 + coverage) * (cands.length === 4 ? 1 : 0.85);
-  return { quad: fullQuad, candidates: cands, confidence, threshold };
+  return {
+    quad: best.quad.map(toFull) as unknown as Quad,
+    candidates: cands,
+    confidence: Math.min(1, 0.5 + coverage) * 0.6,
+    threshold,
+    verified: false,
+  };
+}
+
+/**
+ * Decodes the session signature directly through the homography implied by `quad`
+ * (16 point samples; no image warp). Returns the code or null.
+ */
+export function signatureFromQuad(img: RgbaImage, quad: Quad): number | null {
+  const H = computeHomography(MARKER_CENTERS, quad);
+  if (!H) return null;
+  const { x, y, cell, cells } = CODE_STRIP;
+  const lumas: number[] = [];
+  for (let i = 0; i < cells; i++) {
+    let acc = 0;
+    let n = 0;
+    for (const dx of [-0.15, 0, 0.15])
+      for (const dy of [-0.15, 0, 0.15]) {
+        const p = applyHomography(H, { x: x + (i + 0.5 + dx) * cell, y: y + (0.5 + dy) * cell });
+        const px = Math.round(p.x);
+        const py = Math.round(p.y);
+        if (px < 0 || py < 0 || px >= img.width || py >= img.height) return null;
+        const k = (py * img.width + px) * 4;
+        acc += 0.299 * img.data[k]! + 0.587 * img.data[k + 1]! + 0.114 * img.data[k + 2]!;
+        n++;
+      }
+    lumas.push(acc / n);
+  }
+  const sorted = [...lumas].sort((p, q) => p - q);
+  const lo = sorted[1]!;
+  const hi = sorted[sorted.length - 2]!;
+  if (hi - lo < 35) return null;
+  const mid = (lo + hi) / 2;
+  return decodeSessionBits(lumas.map((l) => (l > mid ? 1 : 0)));
 }
 
 /* ------------------------------------------------------------------ */

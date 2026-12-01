@@ -10,31 +10,39 @@ Fixtures: original synthetic RiverVanta scenes (6 per condition, 8 labelled card
 
 | Condition                        | Screen found | Cards correct | Misread | Unidentified | Pot OCR exact | Mean latency   |
 | -------------------------------- | ------------ | ------------- | ------- | ------------ | ------------- | -------------- |
-| Direct render                    | 6/6          | 50/50         | 0       | 0            | 6/6           | 52 ms          |
-| Camera (mild perspective, noise) | 6/6          | 50/50         | 0       | 0            | 6/6           | 44 ms          |
-| Strong perspective               | 3/6          | 26/50         | 0       | 24           | 3/6           | 37 ms          |
-| Dim lighting                     | 6/6          | 50/50         | 0       | 0            | 6/6           | 43 ms          |
-| Motion/focus blur                | 6/6          | 37/50         | 0       | 13           | 1/6           | 42 ms          |
-| Glare                            | 6/6          | 37/50         | 0       | 13           | 1/6           | 38 ms          |
-| Low resolution (640×360)         | 6/6          | 49/50         | 0       | 1            | 6/6           | 37 ms          |
-| **Total**                        | 92.9%        | **85.4%**     | 0.0%    | 14.6%        | 69.0%         | 42 ms (p95 47) |
+| Direct render                    | 6/6          | 50/50         | 0       | 0            | 6/6           | 49 ms          |
+| Camera (mild perspective, noise) | 6/6          | 50/50         | 0       | 0            | 6/6           | 41 ms          |
+| Strong perspective               | 6/6          | 50/50         | 0       | 0            | 6/6           | 40 ms          |
+| Dim lighting                     | 6/6          | 50/50         | 0       | 0            | 6/6           | 40 ms          |
+| Motion/focus blur                | 6/6          | 37/50         | 0       | 13           | 1/6           | 40 ms          |
+| Glare                            | 6/6          | 37/50         | 0       | 13           | 1/6           | 36 ms          |
+| Low resolution (640×360)         | 6/6          | 49/50         | 0       | 1            | 6/6           | 36 ms          |
+| Camera roll (12°)                | 6/6          | 50/50         | 0       | 0            | 5/6           | 40 ms          |
+| Motion blur (8 px shake)         | 6/6          | 22/50         | 0       | 28           | 2/6           | 35 ms          |
+| Finger over a corner marker      | 6/6          | 41/50         | 0       | 9            | 4/6           | 38 ms          |
+| Uneven lighting (vignette)       | 6/6          | 50/50         | 0       | 0            | 6/6           | 40 ms          |
+| **Total**                        | 100.0%       | **88.4%**     | 0.0%    | 11.6%        | 74.2%         | 40 ms (p95 44) |
 
 ## Learned CNN (rivervanta-cardnet@1.0.0, ONNX Runtime Web WASM)
 
 | Condition                        | Screen found | Cards correct | Misread | Unidentified | Pot OCR exact | Mean latency   |
 | -------------------------------- | ------------ | ------------- | ------- | ------------ | ------------- | -------------- |
-| Direct render                    | 6/6          | 50/50         | 0       | 0            | 6/6           | 42 ms          |
-| Camera (mild perspective, noise) | 6/6          | 50/50         | 0       | 0            | 6/6           | 42 ms          |
-| Strong perspective               | 3/6          | 26/50         | 0       | 24           | 3/6           | 35 ms          |
-| Dim lighting                     | 6/6          | 50/50         | 0       | 0            | 6/6           | 41 ms          |
-| Motion/focus blur                | 6/6          | 47/50         | 0       | 3            | 1/6           | 41 ms          |
-| Glare                            | 6/6          | 40/50         | 0       | 10           | 1/6           | 38 ms          |
-| Low resolution (640×360)         | 6/6          | 50/50         | 0       | 0            | 6/6           | 39 ms          |
-| **Total**                        | 92.9%        | **89.4%**     | 0.0%    | 10.6%        | 69.0%         | 40 ms (p95 44) |
+| Direct render                    | 6/6          | 50/50         | 0       | 0            | 6/6           | 41 ms          |
+| Camera (mild perspective, noise) | 6/6          | 50/50         | 0       | 0            | 6/6           | 40 ms          |
+| Strong perspective               | 6/6          | 50/50         | 0       | 0            | 6/6           | 40 ms          |
+| Dim lighting                     | 6/6          | 50/50         | 0       | 0            | 6/6           | 40 ms          |
+| Motion/focus blur                | 6/6          | 47/50         | 0       | 3            | 1/6           | 40 ms          |
+| Glare                            | 6/6          | 40/50         | 0       | 10           | 1/6           | 36 ms          |
+| Low resolution (640×360)         | 6/6          | 50/50         | 0       | 0            | 6/6           | 35 ms          |
+| Camera roll (12°)                | 6/6          | 50/50         | 0       | 0            | 5/6           | 39 ms          |
+| Motion blur (8 px shake)         | 6/6          | 37/50         | 1       | 12           | 2/6           | 35 ms          |
+| Finger over a corner marker      | 6/6          | 43/50         | 0       | 7            | 4/6           | 38 ms          |
+| Uneven lighting (vignette)       | 6/6          | 50/50         | 0       | 0            | 6/6           | 39 ms          |
+| **Total**                        | 100.0%       | **94.0%**     | 0.2%    | 5.8%         | 74.2%         | 39 ms (p95 42) |
 
 ## Equity engine
 
 | Task                               | Work                | Time                                   |
 | ---------------------------------- | ------------------- | -------------------------------------- |
-| Exact heads-up preflop (AA vs KK)  | 1,712,304 boards    | 201 ms (17,013,297 hand evaluations/s) |
-| Monte Carlo, 3-way, 100,000 trials | 300,000 evaluations | 40 ms                                  |
+| Exact heads-up preflop (AA vs KK)  | 1,712,304 boards    | 195 ms (17,530,993 hand evaluations/s) |
+| Monte Carlo, 3-way, 100,000 trials | 300,000 evaluations | 39 ms                                  |

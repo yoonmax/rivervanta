@@ -1,6 +1,7 @@
 import { Camera, CameraOff, Crosshair, Info, Pause, Play, Save, SwitchCamera } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ObservationLog,
   TemporalTracker,
   frameObservationFrom,
   reconstructHand,
@@ -10,7 +11,6 @@ import {
   cardToInt,
   createId,
   formatCard,
-  type FrameObservation,
   type Quad,
   type RecognitionResult,
 } from '@rivervanta/shared';
@@ -64,7 +64,7 @@ export default function Scanner() {
   const streamRef = useRef<MediaStream | null>(null);
   const loopRef = useRef<{ stop: () => void } | null>(null);
   const trackerRef = useRef(new TemporalTracker());
-  const framesRef = useRef<FrameObservation[]>([]);
+  const logRef = useRef(new ObservationLog());
   const [phase, setPhase] = useState<Phase>('idle');
   const [error, setError] = useState<CameraError | null>(null);
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
@@ -129,9 +129,7 @@ export default function Scanner() {
             setResult(r);
             const snap = trackerRef.current.push(r);
             setSnapshot(snap);
-            framesRef.current.push(frameObservationFrom(r));
-            if (framesRef.current.length > 1200)
-              framesRef.current.splice(0, framesRef.current.length - 1200);
+            logRef.current.push(frameObservationFrom(r));
             const ids = r.cards.filter((c) => c.status === 'identified');
             stats.update({
               processed: client.processed,
@@ -188,7 +186,7 @@ export default function Scanner() {
         });
         setCameras(await listCameras());
         trackerRef.current.reset();
-        framesRef.current = [];
+        logRef.current.clear();
         setSaved(null);
         setPhase('running');
         runLoop();
@@ -279,7 +277,7 @@ export default function Scanner() {
   }, [eqKey, liveEq?.key]);
 
   const save = async (): Promise<void> => {
-    const frames = framesRef.current;
+    const frames = logRef.current.toArray();
     const hand = reconstructHand(frames, { source: 'camera' });
     const id = createId('session');
     await saveSession({
@@ -325,7 +323,7 @@ export default function Scanner() {
               <Button
                 variant="secondary"
                 icon={<Save size={16} />}
-                disabled={framesRef.current.length === 0}
+                disabled={logRef.current.size === 0}
                 onClick={() => void save()}
               >
                 Save

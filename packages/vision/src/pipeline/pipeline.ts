@@ -250,6 +250,13 @@ export async function recognizeFrame(
     }
     if (markers.quad) {
       quad = markers.quad;
+      if (markers.estimatedCorners) {
+        issues.push({
+          code: 'inconsistent-observation',
+          severity: 'info',
+          message: 'One display marker is hidden; its corner was estimated from the other three.',
+        });
+      }
       screen = {
         status: 'detected',
         quad,

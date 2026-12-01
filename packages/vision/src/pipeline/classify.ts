@@ -66,21 +66,67 @@ function roiBox(
 }
 
 /** Best NCC of a template slid over a padded ink map. */
+const integrals = new WeakMap<
+  Float32Array,
+  { sum: Float64Array; sq: Float64Array; w: number; h: number }
+>();
+
+/** Summed-area tables of the ink map and its square (cached per ink map, shared by templates). */
+function integralsOf(
+  ink: Float32Array,
+  inkW: number,
+): { sum: Float64Array; sq: Float64Array; w: number; h: number } {
+  const cached = integrals.get(ink);
+  if (cached) return cached;
+  const h = ink.length / inkW;
+  const W = inkW + 1;
+  const sum = new Float64Array(W * (h + 1));
+  const sq = new Float64Array(W * (h + 1));
+  for (let y = 0; y < h; y++) {
+    let rs = 0;
+    let rq = 0;
+    for (let x = 0; x < inkW; x++) {
+      const v = ink[y * inkW + x]!;
+      rs += v;
+      rq += v * v;
+      sum[(y + 1) * W + x + 1] = sum[y * W + x + 1]! + rs;
+      sq[(y + 1) * W + x + 1] = sq[y * W + x + 1]! + rq;
+    }
+  }
+  const out = { sum, sq, w: inkW, h };
+  integrals.set(ink, out);
+  return out;
+}
+
+/**
+ * Best normalised cross-correlation of a template slid over a padded ink map.
+ * Allocation-free: because the template is zero-mean and unit-norm, NCC reduces to
+ * Σ t·w / sqrt(Σ(w − μ)²), with the window variance taken from summed-area tables.
+ */
 export function bestNcc(ink: Float32Array, inkW: number, tpl: Template): number {
   const { width: tw, height: th, norm } = tpl;
-  const window = new Float32Array(tw * th);
+  const { sum, sq, h } = integralsOf(ink, inkW);
+  const W = inkW + 1;
+  const n = tw * th;
   let best = -1;
-  for (let oy = 0; oy + th <= ink.length / inkW; oy++) {
+  for (let oy = 0; oy + th <= h; oy++) {
     for (let ox = 0; ox + tw <= inkW; ox++) {
+      const a = oy * W + ox;
+      const b = oy * W + ox + tw;
+      const c = (oy + th) * W + ox;
+      const d = (oy + th) * W + ox + tw;
+      const s1 = sum[d]! - sum[b]! - sum[c]! + sum[a]!;
+      const s2 = sq[d]! - sq[b]! - sq[c]! + sq[a]!;
+      const ss = s2 - (s1 * s1) / n;
+      if (ss < 1e-6) continue;
+      let dot = 0;
       for (let y = 0; y < th; y++) {
         const row = (oy + y) * inkW + ox;
-        for (let x = 0; x < tw; x++) window[y * tw + x] = ink[row + x]!;
+        const tr = y * tw;
+        for (let x = 0; x < tw; x++) dot += ink[row + x]! * norm[tr + x]!;
       }
-      const w = normalise(window);
-      if (!w) continue;
-      let s = 0;
-      for (let i = 0; i < w.length; i++) s += w[i]! * norm[i]!;
-      if (s > best) best = s;
+      const v = dot / Math.sqrt(ss);
+      if (v > best) best = v;
     }
   }
   return best;
