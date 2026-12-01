@@ -39,7 +39,7 @@ test('service worker caches the shell and the app works offline', async ({ page,
   await context.setOffline(false);
 });
 
-test('large model assets are not precached', async ({ page }) => {
+test('large model assets are not precached; the glyph model is', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(async () => navigator.serviceWorker.ready);
   await expect
@@ -51,7 +51,12 @@ test('large model assets are not precached', async ({ page }) => {
       for (const r of await (await caches.open(k)).keys()) out.push(r.url);
     return out;
   });
-  expect(urls.some((u) => u.endsWith('.wasm') || u.includes('/models/'))).toBe(false);
+  // Large opt-in assets stay out of the precache; the 260 KB glyph model is cached for offline
+  // retrospective analysis.
+  expect(
+    urls.some((u) => u.endsWith('.wasm') || u.endsWith('.onnx') || u.includes('card-classifier')),
+  ).toBe(false);
+  expect(urls.some((u) => u.includes('/models/glyphnet-v1.json'))).toBe(true);
 });
 
 test('diagnostics reports browser capabilities', async ({ page }) => {

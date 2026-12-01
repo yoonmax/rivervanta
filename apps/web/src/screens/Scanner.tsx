@@ -258,6 +258,9 @@ export default function Scanner() {
       seed: 7,
       mode: 'auto',
       foldEquity: 0,
+      foldModel: 'fixed',
+      pot: 0,
+      sizes: [],
     }).then((r) => {
       if (!live) return;
       const p = r.equity.players[0]!;
@@ -548,7 +551,7 @@ export default function Scanner() {
             />
             <div className="space-y-4 px-4 py-4">
               {table ? (
-                <TableSummary table={table} />
+                <TableSummary table={table} inferred={result?.sceneMode === 'retrospective'} />
               ) : (
                 <p className="text-[13px] text-muted">
                   {phase === 'running'

@@ -34,3 +34,28 @@ test('hand simulator deals and plays a hand to completion', async ({ page }) => 
   await expect(page.getByText(/wins \d+/)).toBeVisible();
   watch.assertClean();
 });
+
+test('decision comparison uses size-dependent folds by default and can switch to fixed', async ({
+  page,
+}) => {
+  await page.goto('/lab');
+  await expect(page.getByTestId('hero-equity')).toHaveText(/%$/);
+  await expect(page.getByText(/Folds \d+%, equity when called/).first()).toBeVisible();
+  await page.getByRole('radio', { name: 'Fixed %' }).click();
+  await expect(page.getByLabel('Fold frequency (all sizes)')).toBeVisible();
+});
+
+test('river equilibrium solver runs on a river spot and reports exploitability', async ({
+  page,
+}) => {
+  const watch = watchErrors(page);
+  await page.goto('/lab');
+  await page.getByRole('button', { name: 'Board card 4: empty' }).click();
+  await page.getByRole('button', { name: '9d', exact: true }).click();
+  await page.getByRole('button', { name: 'Board card 5: empty' }).click();
+  await page.getByRole('button', { name: '4s', exact: true }).click();
+  await page.getByRole('button', { name: 'Solve spot' }).click();
+  await expect(page.getByTestId('river-solution')).toBeVisible({ timeout: 40_000 });
+  await expect(page.getByText(/exploitability [\d.]+% of pot/)).toBeVisible();
+  watch.assertClean();
+});

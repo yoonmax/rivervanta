@@ -85,6 +85,26 @@ export interface DecisionComparisonInput {
   readonly foldEquity: number;
   /** Equity versus the continuing range; defaults to `equity` when omitted. */
   readonly equityWhenCalled?: number;
+  /**
+   * Optional per-size assumptions (overrides `foldEquity`/`equityWhenCalled` for that size),
+   * e.g. from the size-dependent indifference model.
+   */
+  readonly perSize?: readonly {
+    readonly amount: number;
+    readonly foldEquity: number;
+    readonly equityWhenCalled: number;
+  }[];
+  /** Short description of how fold frequencies were chosen (shown in assumptions). */
+  readonly foldModel?: string;
+}
+
+/**
+ * Indifference ("minimum defence") fold frequency for an aggressive action that adds
+ * `amount` chips to a pot of `pot`: the opponent folds exactly often enough to make a
+ * zero-equity bluff break even, f = amount / (pot + amount).
+ */
+export function indifferenceFoldFrequency(pot: number, amount: number): number {
+  return breakevenFoldFrequency(pot, amount);
 }
 
 export interface DecisionComparison {
@@ -126,13 +146,16 @@ export function compareDecisions(input: DecisionComparisonInput): DecisionCompar
   for (const size of input.sizes) {
     const amount = Math.min(size, heroStack);
     if (amount <= toCall) continue;
-    const ev = aggressiveEV({ pot, toCall, amount, foldEquity, equityWhenCalled: eCalled });
+    const ps = input.perSize?.find((x) => Math.abs(x.amount - amount) < 1e-9);
+    const f = ps?.foldEquity ?? foldEquity;
+    const e = ps?.equityWhenCalled ?? eCalled;
+    const ev = aggressiveEV({ pot, toCall, amount, foldEquity: f, equityWhenCalled: e });
     const label = toCall > 0 ? `Raise +${round(amount)}` : `Bet ${round(amount)}`;
     options.push({
       id: `aggr-${amount}`,
       label: amount >= heroStack ? `${label} (all-in)` : label,
       ev,
-      detail: `Fold equity ${(foldEquity * 100).toFixed(0)}%, equity when called ${(eCalled * 100).toFixed(1)}%. Break-even fold rate for a pure bluff: ${(breakevenFoldFrequency(pot, amount) * 100).toFixed(1)}%.`,
+      detail: `Folds ${(f * 100).toFixed(0)}%, equity when called ${(e * 100).toFixed(1)}%. Break-even fold rate for a pure bluff: ${(breakevenFoldFrequency(pot, amount) * 100).toFixed(1)}%.`,
     });
   }
   // Checking EV is measured on the same "relative to giving up now" baseline as betting.
@@ -144,7 +167,8 @@ export function compareDecisions(input: DecisionComparisonInput): DecisionCompar
       'One opponent; they either fold immediately or call — no re-raises are modelled.',
       'After the decision the hand goes to showdown with no further betting.',
       'EVs are measured relative to folding now (chips already in the pot are sunk).',
-      'Fold equity and equity-when-called are user assumptions, not observed frequencies.',
+      input.foldModel ??
+        'Fold equity and equity-when-called are user assumptions, not observed frequencies.',
       'Higher EV under this model does not imply a game-theoretically optimal action.',
     ],
   };

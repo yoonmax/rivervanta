@@ -6,6 +6,7 @@ import {
   analyseDraws,
   callEV,
   compareDecisions,
+  indifferenceFoldFrequency,
   formatRange,
   minimumDefenceFrequency,
   parseRange,
@@ -137,5 +138,34 @@ describe('expected hand strength', () => {
       300,
     );
     expect(nuts!).toBeCloseTo(1, 5);
+  });
+});
+
+describe('size-dependent decision model', () => {
+  it('indifference folds make a pure bluff break even at every size', () => {
+    for (const amount of [25, 50, 100, 300]) {
+      const f = indifferenceFoldFrequency(100, amount);
+      expect(
+        aggressiveEV({ pot: 100, toCall: 0, amount, foldEquity: f, equityWhenCalled: 0 }),
+      ).toBeCloseTo(0, 10);
+    }
+  });
+  it('per-size assumptions override the global fold equity', () => {
+    const cmp = compareDecisions({
+      pot: 100,
+      toCall: 0,
+      heroStack: 500,
+      equity: 0.6,
+      sizes: [50, 500],
+      foldEquity: 0.35,
+      perSize: [
+        { amount: 50, foldEquity: 1 / 3, equityWhenCalled: 0.55 },
+        { amount: 500, foldEquity: 5 / 6, equityWhenCalled: 0.2 },
+      ],
+    });
+    const small = cmp.options.find((o) => o.id === 'aggr-50')!;
+    const shove = cmp.options.find((o) => o.id === 'aggr-500')!;
+    expect(small.ev).toBeCloseTo((1 / 3) * 100 + (2 / 3) * (0.55 * 200 - 50), 9);
+    expect(shove.ev).toBeCloseTo((5 / 6) * 100 + (1 / 6) * (0.2 * 1100 - 500), 9);
   });
 });

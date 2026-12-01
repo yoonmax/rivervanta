@@ -26,13 +26,16 @@ export default function Lab() {
           className="scrollbar-none mb-4 flex gap-1 overflow-x-auto rounded-xl border border-line bg-bg-2/60 p-1 sm:w-fit"
         >
           <Tabs.Trigger value="equity" className={cn(TAB)}>
-            Equity & decisions
+            <span className="sm:hidden">Equity</span>
+            <span className="hidden sm:inline">Equity & decisions</span>
           </Tabs.Trigger>
           <Tabs.Trigger value="sim" className={cn(TAB)}>
-            Hand simulator
+            <span className="sm:hidden">Simulator</span>
+            <span className="hidden sm:inline">Hand simulator</span>
           </Tabs.Trigger>
           <Tabs.Trigger value="display" className={cn(TAB)}>
-            Two-device demo
+            <span className="sm:hidden">Two-device</span>
+            <span className="hidden sm:inline">Two-device demo</span>
           </Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="equity" className="outline-none">

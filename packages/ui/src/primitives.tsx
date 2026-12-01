@@ -317,7 +317,10 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn('inline-flex rounded-xl border border-line bg-bg p-0.5', className)}
+      className={cn(
+        'scrollbar-none inline-flex max-w-full overflow-x-auto rounded-xl border border-line bg-bg p-0.5',
+        className,
+      )}
     >
       {options.map((o) => (
         <button
@@ -327,7 +330,7 @@ export function Segmented<T extends string>({
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'h-8 min-w-0 flex-1 truncate rounded-[10px] px-3 text-[13px] font-medium transition-colors',
+            'h-8 flex-1 whitespace-nowrap rounded-[10px] px-3 text-[13px] font-medium transition-colors',
             value === o.value
               ? 'bg-surface-2 text-text shadow-[inset_0_0_0_1px_var(--color-line-strong)]'
               : 'text-muted hover:text-text',

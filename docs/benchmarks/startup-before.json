@@ -1,0 +1,25 @@
+{
+  "profile": "Chromium, CPU 4x throttle, 150 ms RTT, 9 Mbps down, cold cache, no service worker",
+  "median": {
+    "fcpMs": 604,
+    "interactiveMs": 1020,
+    "transferredKB": 215
+  },
+  "runs": [
+    {
+      "fcpMs": 628,
+      "interactiveMs": 1026,
+      "transferredKB": 215
+    },
+    {
+      "fcpMs": 604,
+      "interactiveMs": 1020,
+      "transferredKB": 215
+    },
+    {
+      "fcpMs": 604,
+      "interactiveMs": 1019,
+      "transferredKB": 215
+    }
+  ]
+}

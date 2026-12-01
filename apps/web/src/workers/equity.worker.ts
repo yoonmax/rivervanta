@@ -22,8 +22,13 @@ export interface LabRequest {
   readonly trials: number;
   readonly seed: number;
   readonly mode: 'auto' | 'exact' | 'monte-carlo';
-  /** Fold frequency assumed for aggression (0..1); 0 disables continuing-range modelling. */
+  /** Fold frequency assumed for aggression (0..1) under the fixed model. */
   readonly foldEquity: number;
+  /** `indifference`: size-dependent folds f = amount/(pot+amount); `fixed`: foldEquity for all sizes. */
+  readonly foldModel: 'indifference' | 'fixed';
+  readonly pot: number;
+  /** Aggressive sizes (total chips the hero adds) to evaluate. */
+  readonly sizes: readonly number[];
 }
 
 export interface LabResponse {
@@ -31,6 +36,8 @@ export interface LabResponse {
   readonly equityWhenCalled: AnalysisResult | null;
   readonly draws: DrawAnalysis | null;
   readonly villainCombos: readonly number[];
+  /** Per-size fold frequency and equity against the corresponding continuing range. */
+  readonly perSize: readonly { amount: number; foldEquity: number; equityWhenCalled: number }[];
 }
 
 function players(req: LabRequest, continuing: number | null): EquityRequest['players'] {
@@ -183,15 +190,35 @@ serveRpc({
       seed: req.seed,
     } as const;
     const equity = calculateEquity({ ...base, players: players(req, null) });
-    const canModel =
-      req.variant === 'nlhe' &&
-      req.villains.length === 1 &&
-      !req.villains[0]!.hand &&
-      req.foldEquity > 0 &&
-      req.foldEquity < 1;
-    const equityWhenCalled = canModel
-      ? calculateEquity({ ...base, players: players(req, 1 - req.foldEquity) })
-      : null;
+    const canModel = req.variant === 'nlhe' && req.villains.length === 1 && !req.villains[0]!.hand;
+    const equityWhenCalled =
+      canModel && req.foldEquity > 0 && req.foldEquity < 1
+        ? calculateEquity({ ...base, players: players(req, 1 - req.foldEquity) })
+        : null;
+    const perSize: { amount: number; foldEquity: number; equityWhenCalled: number }[] = [];
+    if (canModel) {
+      const v = req.villains[0]!;
+      const dead = [...req.hero, ...req.board];
+      const all = rangeCombos(
+        /^(random|any)$/i.test(v.range.trim()) ? topPercentRange(100) : parseRange(v.range),
+        dead,
+      );
+      // Strength ranking computed once and shared by every size's continuing range.
+      const scores = req.board.length >= 3 ? expectedHandStrength(all, req.board) : undefined;
+      for (const amount of req.sizes) {
+        const f = req.foldModel === 'fixed' ? req.foldEquity : amount / (req.pot + amount);
+        const continuing = strongestFraction(all, req.board, 1 - f, scores);
+        if (continuing.length === 0) continue;
+        const eq = calculateEquity({
+          ...base,
+          players: [
+            { label: 'Hero', kind: 'hand', cards: req.hero },
+            { label: v.label, kind: 'range', combos: continuing },
+          ],
+        });
+        perSize.push({ amount, foldEquity: f, equityWhenCalled: eq.players[0]!.equity });
+      }
+    }
     const draws =
       req.variant === 'nlhe' && (req.board.length === 3 || req.board.length === 4)
         ? analyseDraws(req.hero, req.board)
@@ -203,7 +230,7 @@ serveRpc({
           ? 0
           : rangeCombos(parseRange(v.range), [...req.hero, ...req.board]).length,
     );
-    return { equity, equityWhenCalled, draws, villainCombos };
+    return { equity, equityWhenCalled, draws, villainCombos, perSize };
   },
   sensitivity(req: {
     hero: readonly number[];

@@ -75,7 +75,7 @@ export function RiverSolver({
   };
 
   return (
-    <Panel>
+    <Panel className="order-5 xl:order-none">
       <PanelHeader title="River equilibrium" meta={<Badge tone="warning">experimental</Badge>} />
       <div className="space-y-4 px-4 py-4">
         <p className="text-[12px] leading-relaxed text-muted">

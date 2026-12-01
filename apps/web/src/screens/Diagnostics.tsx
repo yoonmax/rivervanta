@@ -2,7 +2,7 @@ import { Download, FlaskConical, Gauge, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { calculateEquity } from '@rivervanta/poker';
 import { createId, type BenchmarkResult } from '@rivervanta/shared';
-import type { RecognitionBenchmark } from '@rivervanta/vision';
+import { BENCHMARK_CONDITIONS, type RecognitionBenchmark } from '@rivervanta/vision';
 import { Badge, Button, Metric, Panel, PanelHeader, StatusDot, cn } from '@rivervanta/ui';
 import { PageHeader } from '../components/AppShell';
 import { BarList } from '../components/charts';
@@ -212,9 +212,10 @@ export default function Diagnostics() {
           />
           <div className="space-y-4 px-4 py-4">
             <p className="text-[12px] leading-relaxed text-muted">
-              Renders original synthetic scenes under 7 capture conditions, runs the full pipeline
-              in the vision worker with the active classifier ({classifier}), and scores against
-              ground truth. Results apply to synthetic inputs only.
+              Renders original synthetic scenes under {BENCHMARK_CONDITIONS.length} capture
+              conditions, runs the full pipeline in the vision worker with the active classifier (
+              {classifier}), and scores against ground truth. Results apply to synthetic inputs
+              only.
             </p>
             {error && <p className="text-[12.5px] text-error">{error}</p>}
             {bench && (

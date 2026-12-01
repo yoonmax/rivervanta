@@ -1,0 +1,8 @@
+{
+  "tinyCnnMsPerGlyph": 1.445,
+  "ortWasmMsPerGlyph": 0.257,
+  "ortWasmBatch16MsPerGlyph": 0.232,
+  "ortSessionLoadMs": 110.7,
+  "tinyBatchMs": 1.445,
+  "node": "v26.13.1"
+}

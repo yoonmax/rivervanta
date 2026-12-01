@@ -231,6 +231,13 @@ export default function SettingsScreen() {
               checked={s.showLabels}
               onCheckedChange={(v) => s.set({ showLabels: v })}
             />
+            <Toggle
+              id="retro"
+              label="Read third-party card designs"
+              description="When no RiverVanta display is found, read coloured-face cards from other apps for retrospective review. Positions are inferred; live analysis stays off."
+              checked={s.retrospectiveReader}
+              onCheckedChange={(v) => s.set({ retrospectiveReader: v })}
+            />
             <Row
               label="Card classifier"
               description="Classical template matching is built in. The learned CNN is optional and downloaded on request."
@@ -267,8 +274,12 @@ export default function SettingsScreen() {
                 <p>No model metadata found on the server.</p>
               )}
               <p>
-                Download size {remote ? formatBytes(remote) : '—'} (model + ONNX Runtime
-                WebAssembly). Stored in a dedicated cache;{' '}
+                Download size{' '}
+                {formatBytes(
+                  remote ??
+                    __ORT_WASM_BYTES__ + ((meta as { sizeBytes?: number } | null)?.sizeBytes ?? 0),
+                )}{' '}
+                (model + ONNX Runtime WebAssembly). Stored in a dedicated cache;{' '}
                 {modelCached
                   ? `currently ${formatBytes(modelBytes)} on this device.`
                   : 'not downloaded.'}

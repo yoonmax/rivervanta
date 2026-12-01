@@ -130,8 +130,20 @@ export async function grabFrame(
   source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement,
   maxSide: number,
 ): Promise<ImageBitmap | ImageData> {
-  const w = source instanceof HTMLVideoElement ? source.videoWidth : source.width;
-  const h = source instanceof HTMLVideoElement ? source.videoHeight : source.height;
+  // Intrinsic size: an <img>'s width/height are its *rendered* CSS size, which would
+  // silently downscale imported images to the on-screen layout size.
+  const w =
+    source instanceof HTMLVideoElement
+      ? source.videoWidth
+      : source instanceof HTMLImageElement
+        ? source.naturalWidth
+        : source.width;
+  const h =
+    source instanceof HTMLVideoElement
+      ? source.videoHeight
+      : source instanceof HTMLImageElement
+        ? source.naturalHeight
+        : source.height;
   const scale = Math.min(1, maxSide / Math.max(w, h));
   const tw = Math.max(1, Math.round(w * scale));
   const th = Math.max(1, Math.round(h * scale));

@@ -10,7 +10,14 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { parseCards } from '@rivervanta/shared';
-import { randomQuad, renderScene, simulateCapture, type SceneState } from '@rivervanta/vision';
+import {
+  colouredTable,
+  randomQuad,
+  rasterize,
+  renderScene,
+  simulateCapture,
+  type SceneState,
+} from '@rivervanta/vision';
 
 const dir = fileURLToPath(new URL('./fixtures/', import.meta.url));
 mkdirSync(dir, { recursive: true });
@@ -40,6 +47,10 @@ const frames = [
 ];
 await save(renderScene(base, 1280), 'scene.png');
 await save(renderScene({ ...base, markers: false }, 960), 'plain.png');
+await save(
+  rasterize(colouredTable(parseCards('Qd 9c 2h 3s'), parseCards('Kd Jc')), 1080, 1500, 1),
+  'coloured.png',
+);
 for (let i = 0; i < frames.length; i++) {
   const cam = simulateCapture(renderScene(frames[i]!, 1280), {
     width: 1280,

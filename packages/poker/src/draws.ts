@@ -154,10 +154,12 @@ export function strongestFraction(
   combos: readonly Combo[],
   board: readonly number[],
   keepFraction: number,
+  /** Precomputed strength scores aligned with `combos` (reuse across several fractions). */
+  scores?: ArrayLike<number>,
 ): Combo[] {
   const k = Math.min(1, Math.max(0, keepFraction));
   if (k >= 1) return [...combos];
-  const ehs = board.length >= 3 ? expectedHandStrength(combos, board) : null;
+  const ehs = scores ?? (board.length >= 3 ? expectedHandStrength(combos, board) : null);
   const scored = combos.map((c, i) => ({
     c,
     s: ehs ? ehs[i]! : (PREFLOP_EQUITY.get(classOfCombo(c.c1, c.c2)) ?? 0),

@@ -61,3 +61,15 @@ test('unsupported files show an error', async ({ page }) => {
     .setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
   await expect(page.getByRole('alert')).toContainText('Unsupported file type');
 });
+
+test('third-party coloured-face cards are read retrospectively with inferred positions', async ({
+  page,
+}) => {
+  const watch = watchErrors(page);
+  await page.goto('/analyzer');
+  await page.getByTestId('file-input').setInputFiles(fixture('coloured.png'));
+  await expect(page.getByText('Third-party layout · positions inferred')).toBeVisible();
+  await expect(page.getByText('hero:0')).toBeVisible();
+  await expect(page.getByText(/Live analysis is disabled/)).toBeVisible();
+  watch.assertClean();
+});

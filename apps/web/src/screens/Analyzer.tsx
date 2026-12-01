@@ -843,7 +843,11 @@ export default function Analyzer() {
               />
               <div className="space-y-4 px-4 py-4">
                 {result?.table ? (
-                  <TableSummary table={result.table} compact />
+                  <TableSummary
+                    table={result.table}
+                    compact
+                    inferred={result.sceneMode === 'retrospective'}
+                  />
                 ) : result ? (
                   <p className="text-[13px] text-muted">
                     {result.status === 'no-scene'

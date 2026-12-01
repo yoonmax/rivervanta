@@ -1,0 +1,434 @@
+{
+  "seconds": 531,
+  "cpuThrottle": 4,
+  "note": "Session ended when the preview server was restarted for an unrelated rebuild at ~531 s",
+  "heapStartMB": 4.59,
+  "heapEndMB": 5.22,
+  "heapMaxMB": 5.27,
+  "samples": [
+    {
+      "t": 10,
+      "heapMB": 4.43,
+      "fps": "5.3fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 20,
+      "heapMB": 4.59,
+      "fps": "5.3fps",
+      "latency": "25 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 30,
+      "heapMB": 4.72,
+      "fps": "5.3fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 40,
+      "heapMB": 4.82,
+      "fps": "5.0fps",
+      "latency": "25 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 50,
+      "heapMB": 4.86,
+      "fps": "5.0fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 60,
+      "heapMB": 4.88,
+      "fps": "5.0fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 70,
+      "heapMB": 4.88,
+      "fps": "5.0fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 80,
+      "heapMB": 4.9,
+      "fps": "5.3fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 90,
+      "heapMB": 4.92,
+      "fps": "5.3fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 100,
+      "heapMB": 4.97,
+      "fps": "5.3fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 110,
+      "heapMB": 5.16,
+      "fps": "5.0fps",
+      "latency": "34 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 120,
+      "heapMB": 5.14,
+      "fps": "5.0fps",
+      "latency": "25 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 130,
+      "heapMB": 5.14,
+      "fps": "5.0fps",
+      "latency": "25 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 140,
+      "heapMB": 5.14,
+      "fps": "5.3fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 150,
+      "heapMB": 5.15,
+      "fps": "5.0fps",
+      "latency": "25 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 160,
+      "heapMB": 5.15,
+      "fps": "5.3fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 170,
+      "heapMB": 5.15,
+      "fps": "5.0fps",
+      "latency": "27 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 181,
+      "heapMB": 5.2,
+      "fps": "5.0fps",
+      "latency": "32 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 191,
+      "heapMB": 5.15,
+      "fps": "5.0fps",
+      "latency": "26 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 201,
+      "heapMB": 5.15,
+      "fps": "5.3fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 211,
+      "heapMB": 5.15,
+      "fps": "5.3fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 221,
+      "heapMB": 5.15,
+      "fps": "5.3fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 231,
+      "heapMB": 5.15,
+      "fps": "5.3fps",
+      "latency": "25 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 241,
+      "heapMB": 5.15,
+      "fps": "5.3fps",
+      "latency": "26 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 251,
+      "heapMB": 5.19,
+      "fps": "5.0fps",
+      "latency": "32 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 261,
+      "heapMB": 5.19,
+      "fps": "5.0fps",
+      "latency": "26 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 271,
+      "heapMB": 5.19,
+      "fps": "5.0fps",
+      "latency": "25 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 281,
+      "heapMB": 5.19,
+      "fps": "5.0fps",
+      "latency": "26 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 291,
+      "heapMB": 5.19,
+      "fps": "5.3fps",
+      "latency": "25 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 301,
+      "heapMB": 5.19,
+      "fps": "5.3fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 311,
+      "heapMB": 5.19,
+      "fps": "5.0fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 321,
+      "heapMB": 5.18,
+      "fps": "5.0fps",
+      "latency": "27 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 331,
+      "heapMB": 5.2,
+      "fps": "5.3fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 341,
+      "heapMB": 5.21,
+      "fps": "5.0fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 351,
+      "heapMB": 5.21,
+      "fps": "5.3fps",
+      "latency": "25 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 361,
+      "heapMB": 5.21,
+      "fps": "5.3fps",
+      "latency": "25 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 371,
+      "heapMB": 5.21,
+      "fps": "5.3fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 381,
+      "heapMB": 5.21,
+      "fps": "5.3fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 391,
+      "heapMB": 5.21,
+      "fps": "5.3fps",
+      "latency": "25 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 401,
+      "heapMB": 5.27,
+      "fps": "5.0fps",
+      "latency": "38 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 411,
+      "heapMB": 5.21,
+      "fps": "5.0fps",
+      "latency": "25 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 421,
+      "heapMB": 5.21,
+      "fps": "5.0fps",
+      "latency": "25 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 431,
+      "heapMB": 5.21,
+      "fps": "5.0fps",
+      "latency": "26 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 441,
+      "heapMB": 5.21,
+      "fps": "5.0fps",
+      "latency": "26 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 451,
+      "heapMB": 5.21,
+      "fps": "5.3fps",
+      "latency": "25 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 461,
+      "heapMB": 5.21,
+      "fps": "5.0fps",
+      "latency": "26 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 471,
+      "heapMB": 5.27,
+      "fps": "5.0fps",
+      "latency": "37 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 481,
+      "heapMB": 5.21,
+      "fps": "5.3fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 491,
+      "heapMB": 5.22,
+      "fps": "5.0fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 501,
+      "heapMB": 5.22,
+      "fps": "5.0fps",
+      "latency": "25 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 511,
+      "heapMB": 5.22,
+      "fps": "5.3fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 521,
+      "heapMB": 5.22,
+      "fps": "5.0fps",
+      "latency": "24 ms",
+      "dropped": "0",
+      "processed": "100%"
+    },
+    {
+      "t": 531,
+      "heapMB": 5.22,
+      "fps": "5.3fps",
+      "latency": "25 ms",
+      "dropped": "0",
+      "processed": "100%"
+    }
+  ]
+}

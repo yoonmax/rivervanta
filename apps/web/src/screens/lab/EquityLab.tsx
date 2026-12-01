@@ -84,6 +84,7 @@ export function EquityLab({ preset }: { readonly preset?: LabPreset | null }) {
   const [toCall, setToCall] = useState(preset?.toCall ?? 50);
   const [stack, setStack] = useState(600);
   const [foldEquity, setFoldEquity] = useState(0.35);
+  const [foldModel, setFoldModel] = useState<'indifference' | 'fixed'>('indifference');
   const [mode, setMode] = useState<'auto' | 'exact' | 'monte-carlo'>('auto');
   const [trials, setTrials] = useState(50_000);
   const [seed, setSeed] = useState(42);
@@ -133,6 +134,21 @@ export function EquityLab({ preset }: { readonly preset?: LabPreset | null }) {
     return null;
   }, [villains]);
 
+  const sizes = useMemo(
+    () => [
+      ...new Set(
+        (toCall > 0
+          ? [toCall * 3, toCall + pot + toCall, stack]
+          : [Math.round(pot * 0.33), Math.round(pot * 0.66), pot, stack]
+        )
+          .map((x) => Math.min(x, stack))
+          .filter((x) => x > toCall),
+      ),
+    ],
+    [pot, toCall, stack],
+  );
+  const sizesKey = sizes.join(',');
+
   // Serialised inputs: recompute only when the situation actually changes.
   const heroKey = JSON.stringify(hero);
   const boardKey = JSON.stringify(board);
@@ -156,6 +172,9 @@ export function EquityLab({ preset }: { readonly preset?: LabPreset | null }) {
       seed,
       mode,
       foldEquity,
+      foldModel,
+      pot,
+      sizes,
     };
     const t = setTimeout(() => {
       analyseLab(req)
@@ -180,7 +199,21 @@ export function EquityLab({ preset }: { readonly preset?: LabPreset | null }) {
     return () => clearTimeout(t);
     // Card arrays are compared through their serialised keys above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, rangeError, variant, heroKey, boardKey, villainsKey, trials, seed, mode, foldEquity]);
+  }, [
+    ready,
+    rangeError,
+    variant,
+    heroKey,
+    boardKey,
+    villainsKey,
+    trials,
+    seed,
+    mode,
+    foldEquity,
+    foldModel,
+    pot,
+    sizesKey,
+  ]);
 
   const heroEq = res?.equity.players[0];
   const odds = potOdds(pot, toCall);
@@ -190,12 +223,16 @@ export function EquityLab({ preset }: { readonly preset?: LabPreset | null }) {
         toCall,
         heroStack: stack,
         equity: heroEq.equity,
-        sizes:
-          toCall > 0
-            ? [toCall * 3, toCall + pot + toCall, stack]
-            : [Math.round(pot * 0.33), Math.round(pot * 0.66), pot, stack],
-        foldEquity: villains.length === 1 ? foldEquity : 0,
+        sizes,
+        foldEquity: villains.length === 1 && foldModel === 'fixed' ? foldEquity : 0,
         equityWhenCalled: res?.equityWhenCalled?.players[0]?.equity,
+        perSize: villains.length === 1 ? res?.perSize : undefined,
+        foldModel:
+          villains.length > 1
+            ? 'Multi-way: no fold equity is modelled for aggressive actions.'
+            : foldModel === 'indifference'
+              ? 'Folds follow the indifference model: the opponent folds amount/(pot+amount) of the time (a pure bluff breaks even) and continues with the strongest remainder of the range by expected hand strength.'
+              : `Fixed model: the opponent folds ${Math.round(foldEquity * 100)}% to every size and continues with the strongest remainder by expected hand strength.`,
       })
     : null;
 
@@ -265,9 +302,9 @@ export function EquityLab({ preset }: { readonly preset?: LabPreset | null }) {
   const sv = villains[selectedVillain] ?? villains[0]!;
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
-      <div className="space-y-4">
-        <Panel>
+    <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_420px] xl:items-start">
+      <div className="contents xl:block xl:space-y-4">
+        <Panel className="order-1 xl:order-none">
           <PanelHeader
             title="Situation"
             meta={
@@ -457,7 +494,7 @@ export function EquityLab({ preset }: { readonly preset?: LabPreset | null }) {
         </Panel>
 
         {variant === 'nlhe' && !sv.hand && (
-          <Panel>
+          <Panel className="order-6 xl:order-none">
             <PanelHeader
               title={`${sv.label} range`}
               meta={(() => {
@@ -481,7 +518,7 @@ export function EquityLab({ preset }: { readonly preset?: LabPreset | null }) {
           </Panel>
         )}
 
-        <Panel>
+        <Panel className="order-4 xl:order-none">
           <PanelHeader title="Betting situation (virtual chips)" />
           <div className="grid gap-x-6 px-4 py-3 sm:grid-cols-2">
             <Slider
@@ -514,22 +551,42 @@ export function EquityLab({ preset }: { readonly preset?: LabPreset | null }) {
               onValueChange={setStack}
               format={chips}
             />
-            <Slider
-              id="fe"
-              label="Assumed fold frequency to aggression"
-              value={foldEquity}
-              min={0}
-              max={0.9}
-              step={0.05}
-              onValueChange={setFoldEquity}
-              format={(v) => pct(v, 0)}
-            />
+            <div className="py-2">
+              <div className="mb-2 text-[13px] text-muted">Opponent folds to aggression</div>
+              <Segmented
+                label="Fold model"
+                className="w-full"
+                value={foldModel}
+                onChange={setFoldModel}
+                options={[
+                  { value: 'indifference', label: 'Indifference (by size)' },
+                  { value: 'fixed', label: 'Fixed %' },
+                ]}
+              />
+              {foldModel === 'fixed' ? (
+                <Slider
+                  id="fe"
+                  label="Fold frequency (all sizes)"
+                  value={foldEquity}
+                  min={0}
+                  max={0.9}
+                  step={0.05}
+                  onValueChange={setFoldEquity}
+                  format={(v) => pct(v, 0)}
+                />
+              ) : (
+                <p className="mt-2 text-[11.5px] leading-relaxed text-faint">
+                  Folds amount/(pot+amount) of the time, so larger bets face stronger continuing
+                  ranges.
+                </p>
+              )}
+            </div>
           </div>
         </Panel>
       </div>
 
-      <div className="space-y-4">
-        <Panel>
+      <div className="contents xl:block xl:space-y-4">
+        <Panel className="order-2 xl:order-none">
           <PanelHeader
             title="Equity"
             meta={
@@ -628,7 +685,7 @@ export function EquityLab({ preset }: { readonly preset?: LabPreset | null }) {
         </Panel>
 
         {decisions && heroEq && (
-          <Panel>
+          <Panel className="order-3 xl:order-none">
             <PanelHeader title="Decision comparison" meta={<Badge>model, not advice</Badge>} />
             <div className="space-y-3 px-4 py-4">
               {toCall > 0 && (
@@ -678,14 +735,10 @@ export function EquityLab({ preset }: { readonly preset?: LabPreset | null }) {
                   </li>
                 ))}
               </ul>
-              {res?.equityWhenCalled && (
+              {res && res.perSize.length > 0 && (
                 <p className="text-[11.5px] text-muted">
-                  Equity when called:{' '}
-                  <span className="font-mono text-text">
-                    {pct(res.equityWhenCalled.players[0]!.equity)}
-                  </span>{' '}
-                  against the strongest {pct(1 - foldEquity, 0)} of the range (ranked by current
-                  hand strength).
+                  Equity when called is computed separately for each size against the strongest
+                  continuing part of the range (expected hand strength).
                 </p>
               )}
               <details className="text-[11.5px] text-faint">
@@ -704,7 +757,7 @@ export function EquityLab({ preset }: { readonly preset?: LabPreset | null }) {
         )}
 
         {res?.draws && (
-          <Panel>
+          <Panel className="order-7 xl:order-none">
             <PanelHeader
               title="Drawing probabilities"
               meta={`${res.draws.outs.length} improving cards / ${res.draws.unseen} unseen`}
@@ -758,7 +811,7 @@ export function EquityLab({ preset }: { readonly preset?: LabPreset | null }) {
           )}
 
         {sens && (
-          <Panel>
+          <Panel className="order-8 xl:order-none">
             <PanelHeader title="Assumption sensitivity" meta="equity vs top-X% range" />
             <div className="px-4 py-4">
               <LineChart

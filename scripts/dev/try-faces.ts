@@ -22,7 +22,12 @@ const wrong: Record<string, number> = {};
 for (const f of gt.frames) {
   const file = `${root}research/datasets/generated/gt_frames/${which}/${f.t.toFixed(1)}.png`;
   const { data, info } = await sharp(file)
-    .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
+    .resize({
+      width: Number(process.env.MAXSIDE ?? 1600),
+      height: Number(process.env.MAXSIDE ?? 1600),
+      fit: 'inside',
+      withoutEnlargement: true,
+    })
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });

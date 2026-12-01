@@ -80,9 +80,12 @@ export function IssueList({ issues }: { readonly issues: readonly ValidationIssu
 export function TableSummary({
   table,
   compact = false,
+  inferred = false,
 }: {
   readonly table: TableObservation;
   readonly compact?: boolean;
+  /** Third-party layout: positions are inferred and seats are unknown. */
+  readonly inferred?: boolean;
 }) {
   const hero = table.players.find((p) => p.isHero);
   return (
@@ -120,47 +123,62 @@ export function TableSummary({
           )}
         </div>
       </div>
-      <div>
-        <SectionLabel>Seats</SectionLabel>
-        <div className="mt-2 grid grid-cols-2 gap-1.5">
-          {table.players.map((p) => (
-            <div
-              key={p.seat}
-              className={cn(
-                'flex items-center justify-between gap-2 rounded-lg border border-line bg-bg/40 px-2.5 py-2',
-                p.status === 'empty' && 'opacity-40',
-              )}
-            >
-              <div className="min-w-0">
-                <div className="text-[11px] text-faint">{p.isHero ? 'Hero' : `Seat ${p.seat}`}</div>
-                <div className="truncate text-[12px] text-text">{p.status}</div>
-              </div>
-              <div className="flex items-center gap-1.5">
-                {p.holeCards.filter((h) => h.status !== 'not-visible').length > 0 && !p.isHero && (
-                  <div className="flex gap-0.5">
-                    {p.holeCards.map((h) =>
-                      h.status === 'not-visible' ? null : (
-                        <PlayingCard
-                          key={h.slot}
-                          card={h.card}
-                          faceDown={h.status === 'face-down'}
-                          size="xs"
-                        />
-                      ),
-                    )}
-                  </div>
+      {!inferred && (
+        <div>
+          <SectionLabel>Seats</SectionLabel>
+          <div className="mt-2 grid grid-cols-2 gap-1.5">
+            {table.players.map((p) => (
+              <div
+                key={p.seat}
+                className={cn(
+                  'flex items-center justify-between gap-2 rounded-lg border border-line bg-bg/40 px-2.5 py-2',
+                  p.status === 'empty' && 'opacity-40',
                 )}
-                <div className="text-right font-mono text-[12px] tabular-nums text-muted">
-                  {p.stack?.value != null ? chips(p.stack.value) : '—'}
+              >
+                <div className="min-w-0">
+                  <div className="text-[11px] text-faint">
+                    {p.isHero ? 'Hero' : `Seat ${p.seat}`}
+                  </div>
+                  <div className="truncate text-[12px] text-text">{p.status}</div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {p.holeCards.filter((h) => h.status !== 'not-visible').length > 0 &&
+                    !p.isHero && (
+                      <div className="flex gap-0.5">
+                        {p.holeCards.map((h) =>
+                          h.status === 'not-visible' ? null : (
+                            <PlayingCard
+                              key={h.slot}
+                              card={h.card}
+                              faceDown={h.status === 'face-down'}
+                              size="xs"
+                            />
+                          ),
+                        )}
+                      </div>
+                    )}
+                  <div className="text-right font-mono text-[12px] tabular-nums text-muted">
+                    {p.stack?.value != null ? chips(p.stack.value) : '—'}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
       <div className="flex flex-wrap gap-1.5 text-[11px]">
-        <Badge>variant {table.variant.value}</Badge>
-        <Badge>{table.variant.provenance}</Badge>
+        {inferred ? (
+          <Badge tone="warning">Third-party layout · positions inferred</Badge>
+        ) : (
+          <Badge tone={table.variant.value === 'unknown' ? 'default' : 'accent'}>
+            {table.variant.value === 'nlhe'
+              ? "No-Limit Hold'em"
+              : table.variant.value === 'unknown'
+                ? 'Variant not verified'
+                : table.variant.value.toUpperCase()}
+            {table.variant.provenance === 'inferred' ? ' · from display signature' : ''}
+          </Badge>
+        )}
       </div>
     </div>
   );

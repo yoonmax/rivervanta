@@ -2,12 +2,19 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { statSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import pkg from './package.json' with { type: 'json' };
+
+const ortWasmBytes = statSync(
+  createRequire(import.meta.url).resolve('onnxruntime-web/ort-wasm-simd-threaded.wasm'),
+).size;
 
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+    __ORT_WASM_BYTES__: JSON.stringify(ortWasmBytes),
   },
   plugins: [
     react(),
