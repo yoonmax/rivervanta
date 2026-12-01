@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+dist
+dev-dist
+coverage
+research
+reference-media
+apps/web/public/models
+*.svg
+packages/poker/test/fixtures

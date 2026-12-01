@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+dev-dist/
+*.tsbuildinfo
+coverage/
+
+# Test output
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/blob-report/
+tests/.fixtures-cache/
+
+# Private third-party reference footage — never commit
+reference-media/*
+!reference-media/README.md
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+research/datasets/generated/
+research/runs/
+research/evaluation/reports/private/
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Assistant / local tool configuration
+.claude/
+CLAUDE.md
+.vercel
