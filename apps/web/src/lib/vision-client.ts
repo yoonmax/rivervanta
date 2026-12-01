@@ -104,13 +104,11 @@ export function getVisionClient(): VisionClient {
       void client
         .setClassifier('onnx')
         .then((r) =>
-          useRuntimeStats
-            .getState()
-            .update({
-              classifier: r.kind,
-              modelVersion: r.version,
-              backend: 'ONNX Runtime Web (WASM)',
-            }),
+          useRuntimeStats.getState().update({
+            classifier: r.kind,
+            modelVersion: r.version,
+            backend: 'ONNX Runtime Web (WASM)',
+          }),
         )
         .catch(() => useSettings.getState().set({ classifier: 'template' }));
     }

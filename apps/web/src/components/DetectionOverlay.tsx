@@ -93,7 +93,8 @@ export function DetectionOverlay({
           ctx.fillRect(m.x - 3, m.y - 3, 6, 6);
         }
       }
-      ctx.font = '600 11px "Geist Mono Variable", ui-monospace, monospace';
+      const fontPx = fit.w < 520 ? 9 : 11;
+      ctx.font = `600 ${fontPx}px "Geist Mono Variable", ui-monospace, monospace`;
       ctx.textBaseline = 'top';
       for (const d of result.detections) {
         if (d.kind === 'marker') continue;
@@ -122,9 +123,9 @@ export function DetectionOverlay({
         const a = map({ x: d.box.x, y: d.box.y });
         const tw = ctx.measureText(text).width + 8;
         ctx.fillStyle = 'rgba(9,12,18,0.85)';
-        ctx.fillRect(a.x, a.y - 17, tw, 16);
+        ctx.fillRect(a.x, a.y - fontPx - 6, tw, fontPx + 5);
         ctx.fillStyle = color;
-        ctx.fillText(text, a.x + 4, a.y - 15);
+        ctx.fillText(text, a.x + 4, a.y - fontPx - 4);
       }
     };
     draw();
