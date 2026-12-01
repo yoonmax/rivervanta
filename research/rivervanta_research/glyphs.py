@@ -25,7 +25,19 @@ CLASSES = [*RANK_CODES, *(f"pip_{p}" for p in PIPS), "other"]
 OTHER = len(CLASSES) - 1
 SIZE = 32
 PIP_CHARS = {"s": "♠", "h": "♥", "d": "♦", "c": "♣"}
-OTHER_TEXT = [c for c in string.ascii_letters + "$/+%.,:-#@()" if c not in "JQKAjqka"] + ["0", "1", "00", "11", "1.", ".5", "38", "65", "0.1", "BB", "SB"]
+OTHER_TEXT = [c for c in string.ascii_letters + "$/+%.,:-#@()" if c not in "JQKAjqka"] + [
+    "0",
+    "1",
+    "00",
+    "11",
+    "1.",
+    ".5",
+    "38",
+    "65",
+    "0.1",
+    "BB",
+    "SB",
+]
 
 FACE_COLOURS = {
     "s": [(20, 22, 28), (40, 40, 46), (12, 12, 14)],
@@ -52,7 +64,9 @@ def _spec_pip(suit: str, size: int) -> Image.Image:
     im = Image.new("L", (size + 4, size + 4), 0)
     d = ImageDraw.Draw(im)
     for cx, cy, r in shape["circles"]:
-        d.ellipse([2 + (cx - r) * k, 2 + (cy - r) * k, 2 + (cx + r) * k, 2 + (cy + r) * k], fill=255)
+        d.ellipse(
+            [2 + (cx - r) * k, 2 + (cy - r) * k, 2 + (cx + r) * k, 2 + (cy + r) * k], fill=255
+        )
     for poly in shape["polygons"]:
         d.polygon([(2 + x * k, 2 + y * k) for x, y in poly], fill=255)
     return im
@@ -95,7 +109,11 @@ def render_mask(cls: int, rng: np.random.Generator) -> np.ndarray:
             txt = OTHER_TEXT[int(rng.integers(len(OTHER_TEXT)))]
             img = _text_mask(txt, body[int(rng.integers(len(body)))], size, rng)
         elif r < 0.8:  # fragment of a rank glyph (occlusion / bad segmentation)
-            full = np.array(_text_mask(RANK_TEXT[int(rng.integers(13))], body[int(rng.integers(len(body)))], size, rng))
+            full = np.array(
+                _text_mask(
+                    RANK_TEXT[int(rng.integers(13))], body[int(rng.integers(len(body)))], size, rng
+                )
+            )
             ys, xs = np.nonzero(full > 64)
             if len(ys) == 0:
                 return render_mask(cls, rng)
@@ -150,7 +168,11 @@ def compose(mask: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, boo
     # Downscale to small on-screen glyph heights, then back up (resolution loss).
     target = rng.uniform(11, 36)
     scale = target / max(h, 1)
-    small = cv2.resize(img, (max(4, int(canvas_w * scale)), max(4, int(canvas_h * scale))), interpolation=cv2.INTER_AREA)
+    small = cv2.resize(
+        img,
+        (max(4, int(canvas_w * scale)), max(4, int(canvas_h * scale))),
+        interpolation=cv2.INTER_AREA,
+    )
     if rng.random() < 0.35:
         small = cv2.GaussianBlur(small, (3, 3), rng.uniform(0.3, 0.9))
     small = small * rng.uniform(0.6, 1.15) + rng.uniform(-25, 25)  # exposure
@@ -162,7 +184,9 @@ def compose(mask: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, boo
     return small, polarity_dark_on_light
 
 
-def preprocess(rgb: np.ndarray, box: tuple[int, int, int, int], dark_on_light: bool = False) -> np.ndarray:
+def preprocess(
+    rgb: np.ndarray, box: tuple[int, int, int, int], dark_on_light: bool = False
+) -> np.ndarray:
     """Exactly mirrors the TypeScript glyph crop: min channel, square pad 15 %, 32×32, normalise."""
     x0, y0, x1, y1 = box
     mc = rgb.min(axis=2).astype(np.float32)
@@ -171,10 +195,18 @@ def preprocess(rgb: np.ndarray, box: tuple[int, int, int, int], dark_on_light: b
     w, h = x1 - x0, y1 - y0
     side = max(w, h) * 1.3
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    src = np.float32([[cx - side / 2, cy - side / 2], [cx + side / 2, cy - side / 2], [cx + side / 2, cy + side / 2]])
+    src = np.float32(
+        [
+            [cx - side / 2, cy - side / 2],
+            [cx + side / 2, cy - side / 2],
+            [cx + side / 2, cy + side / 2],
+        ]
+    )
     dst = np.float32([[0, 0], [SIZE, 0], [SIZE, SIZE]])
     M = cv2.getAffineTransform(src, dst)
-    crop = cv2.warpAffine(mc, M, (SIZE, SIZE), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    crop = cv2.warpAffine(
+        mc, M, (SIZE, SIZE), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE
+    )
     lo, hi = np.percentile(crop, 3), np.percentile(crop, 97)
     return np.clip((crop - lo) / max(1.0, hi - lo), 0, 1).astype(np.float32)
 
@@ -201,5 +233,10 @@ def sample(cls: int, rng: np.random.Generator) -> np.ndarray | None:
     x0, y0, x1, y1 = box
     bw, bh = x1 - x0, y1 - y0
     j = rng.uniform(-0.12, 0.12, 4) * np.array([bw, bh, bw, bh])
-    box = (int(round(x0 + j[0])), int(round(y0 + j[1])), int(round(x1 + j[2])), int(round(y1 + j[3])))
+    box = (
+        int(round(x0 + j[0])),
+        int(round(y0 + j[1])),
+        int(round(x1 + j[2])),
+        int(round(y1 + j[3])),
+    )
     return preprocess(rgb, box, dark)

@@ -51,8 +51,23 @@ Two paths exist:
 
 ## Known failure modes
 
-- Four-colour decks with coloured card backgrounds (no bright face) are not detected.
-- Overlapping/fanned cards are reported as merged regions, not split.
-- Strong glare over a marker can hide it; manual calibration is the fallback.
+- Third-party coloured-face decks are read by the retrospective reader (see below); white-face
+  third-party decks and third-party pot/stack numbers are not yet read.
+- Same-colour fanned cards are split only when both rank glyphs are visible.
+- If two markers are hidden the display cannot be verified; manual calibration is the fallback.
 - Decimal points in very small stack numbers can be lost under blur.
 - Rotations beyond about ±30° break marker ordering.
+
+## Retrospective reader (third-party designs)
+
+| Stage       | Method                                                                                                                                        |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Glyphs      | Bright, low-chroma components (adaptive threshold from the 99.5th min-RGB percentile), size-gated                                             |
+| Face colour | Median of an interior-side ring (right/below the glyph) → four-colour class: red ♥, blue ♦, green ♣, near-black ♠                             |
+| Face extent | Bounded region growing (L1 tolerance 70, glyph pixels passable); if it leaks into similar felt, local scanlines stop at the card border       |
+| Validation  | A suit pip inside the face must agree with the face colour; single-rank regions must be card-shaped (fanned pairs need two rank glyphs)       |
+| Rank        | GlyphNet (13 ranks + 4 pips + other) on a 32×32 min-RGB crop; "10" handled as the only two-glyph rank                                         |
+| Layout      | Board = row aligned by rank glyphs with pitch-based slots (gaps explicit); hero = lowest adjacent pair below the board; everything `inferred` |
+
+Every threshold above was tuned on the labelled camera and screen-recording frames and then checked
+on a held-out set (86.0% recall, 100% precision).

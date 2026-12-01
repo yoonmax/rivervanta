@@ -12,6 +12,7 @@
  * Writes docs/benchmarks/ground-truth-<label>.json.
  */
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -45,17 +46,20 @@ interface GtFrame {
 }
 interface GtDoc {
   source: string;
-  match?: string;
+  matchNameSha256?: string;
   capture: string;
   frames: GtFrame[];
 }
 
 function resolveMedia(doc: GtDoc): string {
   const files = readdirSync(refDir);
-  const pattern = doc.match
-    ? new RegExp('^' + doc.match.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$')
-    : null;
-  const f = files.find((x) => (pattern ? pattern.test(x) : x === doc.source));
+  // Private media are matched by exact name or by the SHA-256 of their file name, so no
+  // third-party titles need to appear in the repository.
+  const f = files.find(
+    (x) =>
+      x === doc.source ||
+      (doc.matchNameSha256 && createHash('sha256').update(x).digest('hex') === doc.matchNameSha256),
+  );
   if (!f) throw new Error(`media for ${doc.source} not found in reference-media/`);
   return refDir + f;
 }

@@ -8,14 +8,15 @@ The brief listed `pp1.webp`, `pp2.webp` and `pp3.webp`; the files actually suppl
 `pp1.jpeg`, `pp2.jpeg` and `pp3.jpg`. All six expected items were otherwise present. Sources are
 referred to by neutral aliases below.
 
-| File                              | Format                         | Content                                             | Variant                       | Card style                                             | Table theme                                      |
-| --------------------------------- | ------------------------------ | --------------------------------------------------- | ----------------------------- | ------------------------------------------------------ | ------------------------------------------------ |
-| `pp1.jpeg`                        | 1206×2622 phone screenshot     | Hand **replay** (play/step controls), showdown      | Omaha (4 hole cards)          | Four-colour, coloured card faces                       | Blue                                             |
-| `pp2.jpeg`                        | 1206×2622 phone screenshot     | Hand **replay**, multi-way showdown                 | No-Limit Hold'em              | Traditional white faces; non-contributing cards dimmed | Green felt, wooden rail                          |
-| `pp3.jpg`                         | 221×480 store marketing image  | Device mock-up inside promotional artwork           | Hold'em (tabs also show PLO4) | Four-colour                                            | Dark                                             |
-| `pokergame1.mp4`                  | 296×640, 30 fps, 3 min 33 s    | Replays of several hands                            | No-Limit Hold'em              | Four-colour, coloured faces                            | Blue, **circular facecam** over the table centre |
-| `200-pot-…ytshorts….mp4`          | 1080×1920, 30 fps, 22 s        | **Live** table with action badges, all-in, showdown | PLO4                          | Traditional white faces                                | Green felt, wooden rail                          |
-| Recording 3 (long tablet session) | 1080×1554, 30 fps, 15 min 48 s | **Live** tablet play, commentary session            | No-Limit Hold'em              | Four-colour, coloured faces                            | Dark / black                                     |
+| Source                            | Format                                       | Content                                                                                            | Variant                       | Card style                                             | Table theme                                      |
+| --------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------ | ------------------------------------------------ |
+| Screenshot A (`pp1.jpeg`)         | 1206×2622 phone screenshot                   | Hand **replay** (play/step controls), showdown                                                     | Omaha (4 hole cards)          | Four-colour, coloured card faces                       | Blue                                             |
+| Screenshot B (`pp2.jpeg`)         | 1206×2622 phone screenshot                   | Hand **replay**, multi-way showdown                                                                | No-Limit Hold'em              | Traditional white faces; non-contributing cards dimmed | Green felt, wooden rail                          |
+| Screenshot C (`pp3.jpg`)          | 221×480 store marketing image                | Device mock-up inside promotional artwork                                                          | Hold'em (tabs also show PLO4) | Four-colour                                            | Dark                                             |
+| Recording 1 (`pokergame1.mp4`)    | 296×640, 30 fps, 3 min 33 s                  | Replays of several hands                                                                           | No-Limit Hold'em              | Four-colour, coloured faces                            | Blue, **circular facecam** over the table centre |
+| Recording 2 (vertical short)      | 1080×1920, 30 fps, 22 s                      | **Live** table with action badges, all-in, showdown                                                | PLO4                          | Traditional white faces                                | Green felt, wooden rail                          |
+| Recording 3 (long tablet session) | 1080×1554, 30 fps, 15 min 48 s               | **Live** tablet play, commentary session                                                           | No-Limit Hold'em              | Four-colour, coloured faces                            | Dark / black                                     |
+| Recording 4 (`IMG_0043.MOV`)      | 1080×1920 HEVC (rotated), 30 fps, 1 min 36 s | **Physical camera** (iPhone) filming another phone's live table from above; 3 hands incl. showdown | No-Limit Hold'em              | Four-colour, coloured faces                            | Blue felt, dark surround                         |
 
 ## What is observable
 
@@ -63,3 +64,22 @@ referred to by neutral aliases below.
 
 `research/scripts/extract_reference_frames.py` extracts frames into a gitignored folder with
 per-recording sequence ids so that any future labelled subset can be split by recording.
+
+## Physical camera vs. direct screen capture
+
+Recording 4 adds what a real second device sees. Compared with screen recordings of the same
+card style (Recording 3):
+
+- **Colour shifts.** Near-black card faces come out as a lifted, blue-tinted grey (≈ RGB 54,55,79),
+  and blue faces sit close to the centre-lit felt. Thresholds tuned on screen captures fail here.
+- **Geometry.** There is mild perspective and roll, the screen occupies about 60% of the frame, and the
+  rank glyphs are about 19 px tall at 1600 px.
+- **Occlusion and overlays.** A finger covers the action buttons and hero cards in several frames, a
+  notification banner overlays the top of the table, and cards animate while being dealt.
+- **Sharpness.** There is slight motion and focus blur and screen moiré on fine text; card glyphs stay legible.
+
+Measured on manually verified labels (`research/evaluation/ground_truth`), the retrospective reader
+reaches **91.7% card recall at 99.2% precision on the camera footage** and 89.6% at 100% on the
+screen recording. The camera's larger on-screen cards compensate for its colour and blur
+degradation. The original controlled-scene pipeline found **0%** in both, because it only knew
+RiverVanta's own white-face design.

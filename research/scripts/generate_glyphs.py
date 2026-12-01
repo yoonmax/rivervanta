@@ -38,7 +38,12 @@ def main() -> None:
             splits.append(split_of(group))
             made += 1
     GENERATED.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(GENERATED / "glyphs_v1.npz", images=np.stack(xs), labels=np.array(ys, np.int16), splits=np.array(splits))
+    np.savez_compressed(
+        GENERATED / "glyphs_v1.npz",
+        images=np.stack(xs),
+        labels=np.array(ys, np.int16),
+        splits=np.array(splits),
+    )
     info = {"classes": CLASSES, "samples": len(ys), "splits": dict(Counter(splits))}
     (GENERATED / "glyphs_v1.manifest.json").write_text(json.dumps(info, indent=2))
     print(json.dumps({k: v for k, v in info.items() if k != "classes"}))

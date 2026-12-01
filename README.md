@@ -60,38 +60,55 @@ synthetic fake-camera feed).
 
 **Fully implemented**
 
-- **Vision Scanner**: rear-camera capture, camera selection, permission and error states,
-  start/stop with track cleanup, alignment guide, live overlays with confidence, FPS,
-  latency, dropped frames, tracking stability, and manual four-corner calibration.
-- **Recognition pipeline** in a Web Worker: quality checks (blur, glare, exposure),
-  fiducial screen detection, homography rectification, card detection, classical or learned
-  classification, digit OCR, seat-status reading, validation and temporal voting.
-- **Recording Analyzer**: drag-and-drop or file picker, images and videos, play/scrub,
-  frame stepping, overlays, per-card alternatives and manual correction, whole-recording
-  analysis, completed-hand reconstruction with an explicit missing-information list,
-  retrospective equity, and JSON export.
-- **Simulation Lab** (controlled, virtual chips): card and range selection (13×13 grid,
-  notation, top-X%), exact enumeration or seeded Monte Carlo, multi-way equity, pot odds,
-  EV comparison under stated assumptions, drawing probabilities, range-width sensitivity,
-  a deterministic NLHE hand simulator with transparent heuristic opponents, and a full-screen
-  display mode for the two-device demo.
-- **Hand History** in IndexedDB with timelines, provenance, export/import and deletion.
-- **Diagnostics**: real measurements only, plus a capability table, cache status and a
-  synthetic benchmark that runs in the browser.
-- **PWA**: manifest, icons (including maskable and Apple touch), splash, service worker with
-  versioned precache, update prompt, offline shell, and install guidance for iOS and Android.
+- **Vision Scanner**
+  - Rear-camera capture with camera selection, permission and error states, and start/stop with track cleanup (also on backgrounding).
+  - Alignment guide and live overlays with confidence.
+  - Live FPS, latency, dropped-frame and tracking metrics.
+  - Manual four-corner calibration.
+  - Memory-bounded observation log for long sessions.
+- **Controlled-scene recognition** (Web Worker):
+  - Quality checks (blur, glare, exposure).
+  - Fiducial screen detection, **verified by the checksummed display signature**, with three-marker completion when a finger or glare hides one corner.
+  - Homography rectification, then card detection, classical or learned classification, digit OCR, seat status, validation and temporal voting.
+- **Retrospective reader for third-party card designs** (new):
+  - Reads coloured-face (four-colour) cards from other apps' screen recordings and from **physical camera footage of a phone**.
+  - Infers board and hero positions, marked `inferred`.
+  - Live analysis stays disabled for these.
+- **Recording Analyzer**
+  - Images and videos (drag-and-drop or file picker), play/scrub and frame stepping.
+  - Overlays, alternatives and manual corrections.
+  - Whole-recording analysis and hand reconstruction with an explicit missing-information list.
+  - Retrospective equity and JSON export.
+- **Simulation Lab** (controlled, virtual chips)
+  - Exact and seeded Monte Carlo equity, with ranges (13×13 grid, notation, top-X%).
+  - Pot odds and drawing probabilities.
+  - **Decision comparison under a size-dependent indifference fold model**, with equity against each size's continuing range.
+  - Range-width sensitivity.
+  - A deterministic NLHE hand simulator.
+  - A full-screen display mode for the two-device demo.
+- **Hand History** (IndexedDB): timelines, provenance, export/import and deletion.
+- **Diagnostics**: real measurements only, a capability table, cache status, and an in-browser benchmark over 11 capture conditions.
+- **PWA**
+  - Manifest, maskable and Apple icons, and a splash screen.
+  - Versioned service-worker precache, including the 260 KB glyph model for offline retrospective analysis.
+  - Update prompt and install guidance.
 
 **Experimental**
 
-- **Learned card classifier** (CardNet, 0.2 M parameters, ONNX Runtime Web on WASM). It is
-  trained only on RiverVanta's synthetic card design and is an opt-in download (≈14.9 MB
-  including the runtime).
-- **Omaha (PLO4)**: evaluator and equity against random hands. No ranges or live use.
-- **Tesseract.js OCR** in the Analyzer, for arbitrary numbers. It downloads language data on
-  first use.
+- **River equilibrium solver** (CFR+). It approximates an equilibrium of a simplified river game: one bet size, call or fold, no raises, range against range with card removal. Exploitability is measured and shown, so convergence is explicit, but this is not a full-game solution.
+- **Learned card classifier** (CardNet, 0.20 M parameters, ONNX Runtime Web on WASM). It is an opt-in ≈14.9 MB download.
+- **GlyphNet** (48.7 k parameters), which reads third-party ranks and pips. It runs on a dependency-free TypeScript CNN engine.
+- **Omaha (PLO4)**: evaluator and equity against random hands.
+- **Tesseract.js OCR** in the Analyzer.
 
-**Not yet implemented**: learned detection for third-party layouts, splitting
-overlapping cards, bet-action recognition, WebGPU inference, and CFR/equilibrium modules.
+**Not yet implemented**
+
+- Reading pot and stack numbers from third-party layouts.
+- White-face third-party decks (the classical white-face path still uses RiverVanta's own glyph design).
+- Splitting overlapping cards when they are the same colour and their rank glyphs overlap.
+- Bet-action recognition.
+- WebGPU inference.
+- Multi-street or multi-size solving.
 
 ## Technical architecture
 
@@ -121,48 +138,81 @@ See [docs/architecture.md](docs/architecture.md) for threading, provenance and d
 
 ## Computer vision methodology
 
-The controlled display carries four fiducial markers and a 16-bit checksummed signature
-strip. Markers give a homography to a canonical 1600×900 frame. Cards are found as bright,
-low-chroma regions with a 5:7 aspect, and are classified either by:
+**Controlled scene.** The display carries four fiducial markers and a 16-bit checksummed signature strip.
 
-- **Classical**: normalized cross-correlation against glyph templates generated at runtime
-  from the shared design spec, fused with white-balanced ink colour for suits; or
-- **Learned**: a small CNN trained in `research/` on synthetic crops rendered from the
-  _same_ spec, with group-aware train/val/test splits.
+- Marker candidates are scored by ring shape and local contrast.
+- Every geometric hypothesis is ranked: either four observed markers, or three plus a parallelogram-completed corner.
+- The first hypothesis whose signature decodes through its homography is accepted, using 16 point samples with no image warp.
 
-Every observation carries provenance (`observed`, `inferred`, `simulator`,
-`user-corrected`). Unknown cards stay `null`, with alternatives attached separately and never
-substituted. A temporal tracker votes per slot (window 7, support ≥ 3, accept 60%, switch
-70%) and flags stale data. Full details are in [docs/computer-vision.md](docs/computer-vision.md);
-the reference media analysis is in
-[docs/reference-media-inventory.md](docs/reference-media-inventory.md).
+Cards are then found as bright, low-chroma 5:7 regions in the rectified frame. They are classified by:
+
+- **template NCC**, which is allocation-free (window statistics come from summed-area tables); or
+- **CardNet**, trained on the same original design.
+
+**Third-party designs** (retrospective mode):
+
+1. Find white glyph components.
+2. Sample the face colour from the card interior.
+3. Region-grow the face, with a local scanline fallback when a blue face is too close to blue felt.
+4. Accept a card only if the face contains a **pip whose shape agrees with the face colour** (four-colour convention).
+5. Read the rank with GlyphNet. A "10" is handled structurally as the only two-glyph rank.
+6. Group board rows by rank-glyph alignment, assigning slots by measured pitch, so a missed card leaves an explicit gap instead of shifting the rest.
+
+GlyphNet was trained on synthetic glyphs rendered from 20 OFL/Apache font families. It runs on a small TypeScript CNN engine verified against PyTorch (max |Δp| < 1e-4).
+
+Throughout, unknown cards stay `null`, and every observation carries provenance. Details are in [docs/computer-vision.md](docs/computer-vision.md) and [docs/reference-media-inventory.md](docs/reference-media-inventory.md).
 
 ## Benchmark results (measured)
 
-Synthetic fixtures, 7 capture conditions × 6 frames × 8 labelled cards, measured with
-`pnpm --filter @rivervanta/vision bench 6` (Node 26, Apple M4 Pro, single thread). These are
-**not** phone measurements. Full tables are in [docs/benchmarks/RESULTS.md](docs/benchmarks/RESULTS.md).
+All numbers below were measured in this repository. "Before" is the previously published version.
 
-| Classifier               | Card accuracy | Misreads | Unidentified | Screen found | Pot OCR exact | Latency mean / p95 |
-| ------------------------ | ------------- | -------- | ------------ | ------------ | ------------- | ------------------ |
-| Classical (template NCC) | 85.4%         | **0.0%** | 14.6%        | 92.9%        | 69.0%         | 42 / 47 ms         |
-| Learned CNN (ONNX, WASM) | 89.4%         | **0.0%** | 10.6%        | 92.9%        | 69.0%         | 40 / 44 ms         |
+### Real footage against manually verified ground truth
 
-- The two weak conditions are **strong perspective**, where markers were found in 3 of 6
-  frames, and pot OCR under **blur and glare** (1 of 6). The CNN is clearly better than
-  templates on blur, glare and low resolution.
-- In-browser run (Chromium, Diagnostics › Benchmark, learned CNN, 3 frames per condition):
-  92.3% card accuracy, 0% misreads, p50/p95 40/45 ms.
-- **CardNet training** (CPU, 412 s, 19,852 training crops): 99.96% top-1 on the held-out
-  synthetic test split (2,496 crops). On 830 crops cut by the _TypeScript_ pipeline from a
-  different renderer it reached 99.52%. ONNX parity against PyTorch: max |Δlogit| 1.5e-5, 100%
-  argmax agreement. Model metadata: [card-classifier-v1.json](apps/web/public/models/card-classifier-v1.json).
-- **Equity engine**: exact heads-up preflop enumeration (1,712,304 boards) in 201 ms, which is
-  about 17 M hand evaluations/s.
-- **Third-party footage** (local only, not distributed): the recogniser does **not**
-  generalize to proprietary card designs. It identified 0 (classical) and 1 (CNN, correct)
-  of 20 hand-labelled cards, with no incorrect identities. See
-  [docs/benchmarks/reference-generalization.md](docs/benchmarks/reference-generalization.md).
+The labels were read by eye from full-resolution frames. Only the labels are committed, in
+[research/evaluation/ground_truth](research/evaluation/ground_truth); the media are private. Thresholds were tuned on
+the first two sets; the held-out set was labelled afterwards and evaluated untouched.
+Reproduce with `pnpm --filter @rivervanta/vision exec tsx scripts/eval-ground-truth.ts --label after`.
+
+| Source                                       | Frames / cards | Card recall (before → after) | Precision                  | Exact board | Exact hero |
+| -------------------------------------------- | -------------- | ---------------------------- | -------------------------- | ----------- | ---------- |
+| Physical camera filming a phone (`IMG_0043`) | 31 / 132       | 0% → **91.7%**               | **99.2%** (1 wrong of 122) | 14 / 20     | 24 / 25    |
+| Screen recording, same card style            | 17 / 67        | 0% → **89.6%**               | **100%**                   | 9 / 12      | 8 / 12     |
+| Screen recording, **held-out** frames        | 16 / 57        | 0% → **86.0%**               | **100%**                   | 6 / 8       | 8 / 14     |
+
+Two caveats apply to these numbers:
+
+- Pot and stack figures are not yet read from third-party layouts.
+- The held-out frames come from different moments of the same session, and some hands overlap with the tuning set.
+
+### Controlled synthetic scenes
+
+There are 11 capture conditions: the original 7, plus camera roll, 8 px shake, a finger over a marker, and vignette. Each has 6 frames with 8 labelled cards (`pnpm --filter @rivervanta/vision bench 6`).
+
+| Classifier               | Screen found (before → after) | Card accuracy (before → after) | Misreads        | Mean / p95 latency  |
+| ------------------------ | ----------------------------- | ------------------------------ | --------------- | ------------------- |
+| Classical (template NCC) | 92.9% → **100%**              | 85.4% → **88.4%**              | 0.0%            | 42 → **27** / 32 ms |
+| Learned CNN (ONNX, WASM) | 92.9% → **100%**              | 89.4% → **94.0%**              | 0.2% (1 of 550) | 40 → 39 / 43 ms     |
+
+The "after" figures include the 4 harder new conditions. On the original 7 conditions alone the classical classifier reaches 92.3% and the CNN 96.3%. Still weak: 8 px motion blur (22/50 classical, 37/50 CNN), glare, and pot OCR under blur. Full tables are in [docs/benchmarks/RESULTS.md](docs/benchmarks/RESULTS.md).
+
+### Performance
+
+| Measurement                                                   | Result                                                                                                                                                   |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Template classification per card                              | 2.39 → **0.66 ms** (identical outputs)                                                                                                                   |
+| Retrospective reader per camera frame (1600 px, M4)           | 105 → **63 ms**                                                                                                                                          |
+| GlyphNet per glyph: TypeScript engine vs ONNX Runtime WASM    | 1.45 ms vs 0.26 ms (ORT needs a 14.9 MB runtime plus 111 ms session load); the TypeScript engine is kept as the default so offline use needs no download |
+| Scanner soak, 10 min, fake camera, 4× CPU throttle (Chromium) | post-GC heap 4.59 → 5.23 MB and flat (previously grew ≈ 1.7 MB/min); 5 analyses/s, ≈ 24 ms latency, **0 dropped frames**                                 |
+| Cold start, 4× CPU throttle, 150 ms RTT, 9 Mbps               | first paint 604 ms, interactive 1.02 s, 215 KB transferred                                                                                               |
+| Exact heads-up preflop enumeration                            | 1,712,304 boards in 197 ms (≈ 17 M evaluations/s)                                                                                                        |
+
+These are laptop measurements, and CDP CPU throttling may not slow Web Workers. They are not iPhone measurements.
+
+### Poker engine validation
+
+- **PokerKit** parity on 3,000 seven-card hands (category and full ordering) and on exact equities, to 1e-12.
+- The **CFR+ solver** reproduces the textbook polarised river equilibrium. OOP bluffs half its air, IP calls half, OOP's value is 0.75 of the pot, and exploitability is under 1% of the pot.
+- The indifference fold model is tested so that a pure bluff breaks even at every size.
 
 ## Installation
 
@@ -246,35 +296,35 @@ pnpm lint && pnpm typecheck && pnpm format:check
 cd research && uv run pytest
 ```
 
-Current results: **113** Vitest tests (unit, CV and integration), **32** Playwright tests
-across the desktop and mobile projects, and **10** pytest tests all pass. One mobile-only
-touch-target check is skipped in the desktop project.
+Current results: **133 Vitest**, **35 Playwright** (1 mobile-only check skipped on desktop) and **13 pytest** tests, all passing. Coverage includes:
 
-Coverage includes:
+- PokerKit parity.
+- CFR equilibrium and indifference-model arithmetic.
+- TinyCnn–PyTorch parity.
+- Controlled-scene CV under 11 conditions.
+- An original synthetic coloured-face table for the retrospective reader.
+- Image, video and third-party imports.
+- Camera permission denial and fake-camera recognition.
+- Offline service-worker reload and the precache contents.
+- Persistence.
 
-- PokerKit parity on 3,000 seven-card hands (category and full ordering) and exact equities
-  to 1e-12.
-- Synthetic recognition under lighting, perspective, blur, noise and occlusion.
-- Persistence in fake IndexedDB.
-- Image and video import.
-- Camera permission denial.
-- Fake-camera recognition.
-- Manifest checks, offline service-worker reload, and no precached models.
+Measurement scripts:
 
-Browser emulation does **not** establish real-device camera quality or iPhone inference
-performance. Those have not been measured yet.
+- `apps/web/scripts/perf-soak.ts` (memory and throughput)
+- `perf-startup.ts`
+- `packages/vision/scripts/bench-backends.ts`
+- `eval-ground-truth.ts`
+
+Browser emulation does **not** establish real-device camera quality or iPhone inference speed.
 
 ## Known limitations
 
-- Recognition targets the controlled RiverVanta display. On third-party footage it detects
-  some bright-faced cards and declines to identify them, so no positions are inferred.
-- Four-colour decks with coloured card faces, and overlapping or fanned cards, are not handled.
-- Markers can be lost at steep angles (beyond about ±30° rotation, or strong keystone) or under
-  heavy glare. Manual calibration is the fallback.
-- Small numbers can lose their decimal point under blur.
+- **Not yet measured on a physical iPhone.** Camera quality, Safari worker performance, thermal behaviour and battery impact all need real-device testing.
+- Third-party reading is limited to coloured-face (four-colour) designs. It still misses some cards, mostly near-black faces under glare and blue faces close to the felt colour, and does not read pots or stacks.
+- Board and hero positions on third-party footage are inferred heuristically. Showdown screens with many face-up cards can confuse them.
+- Controlled-scene recognition degrades with strong motion blur and glare. Pot OCR is the weakest stage.
 - Betting actions are not recognized; only folds are inferred from status changes.
-- EV comparisons use a one-street, fold-or-call model. They are a teaching aid, not GTO.
-- Not yet measured on physical iPhones or Android phones.
+- The EV comparison is a one-street model. The river solver is a simplified abstraction (one size, no raises). Neither is a full GTO solution.
 
 ## Responsible use
 
@@ -286,14 +336,12 @@ gitignored `reference-media/` folder and must not be redistributed.
 
 ## Roadmap
 
-1. Real-device benchmarks on iPhone and Android (latency, thermal, memory over long sessions).
-2. Permissively licensed learned detector for third-party layouts, trained with sequence-split
-   labelled data.
-3. Splitting overlapping cards, and four-colour/coloured-face support.
-4. Bet-action and chip-movement recognition for fuller reconstructions.
-5. WebGPU vs WASM comparison for larger models.
-6. Omaha ranges and a validated PLO simulator.
-7. Experimental CFR module for small abstracted games.
+1. Real-device benchmarks on iPhone and Android: latency, thermal, memory over long sessions.
+2. Use ONNX Runtime for GlyphNet when the runtime is already cached (5.6× faster per glyph in Node).
+3. Third-party pot and stack reading (GlyphNet digits plus layout priors), and white-face deck support.
+4. More labelled camera footage, recorded across several sessions, for a stronger held-out evaluation.
+5. Multi-size and multi-street solving; Omaha ranges.
+6. A WebGPU and WASM comparison for larger models.
 
 ## License
 

@@ -48,7 +48,17 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         for pkg, weights in FONTS.items():
             name = f"@fontsource/{pkg}"
-            tgz = subprocess.run(["npm", "pack", name, "--silent"], cwd=tmp, capture_output=True, text=True, check=True).stdout.strip().splitlines()[-1]
+            tgz = (
+                subprocess.run(
+                    ["npm", "pack", name, "--silent"],
+                    cwd=tmp,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                .stdout.strip()
+                .splitlines()[-1]
+            )
             with tarfile.open(Path(tmp) / tgz) as tar:
                 for w in weights:
                     member = f"package/files/{pkg}-latin-{w}-normal.woff2"

@@ -10,18 +10,18 @@ Fixtures: original synthetic RiverVanta scenes (6 per condition, 8 labelled card
 
 | Condition                        | Screen found | Cards correct | Misread | Unidentified | Pot OCR exact | Mean latency   |
 | -------------------------------- | ------------ | ------------- | ------- | ------------ | ------------- | -------------- |
-| Direct render                    | 6/6          | 50/50         | 0       | 0            | 6/6           | 49 ms          |
-| Camera (mild perspective, noise) | 6/6          | 50/50         | 0       | 0            | 6/6           | 41 ms          |
-| Strong perspective               | 6/6          | 50/50         | 0       | 0            | 6/6           | 40 ms          |
-| Dim lighting                     | 6/6          | 50/50         | 0       | 0            | 6/6           | 40 ms          |
-| Motion/focus blur                | 6/6          | 37/50         | 0       | 13           | 1/6           | 40 ms          |
-| Glare                            | 6/6          | 37/50         | 0       | 13           | 1/6           | 36 ms          |
-| Low resolution (640×360)         | 6/6          | 49/50         | 0       | 1            | 6/6           | 36 ms          |
-| Camera roll (12°)                | 6/6          | 50/50         | 0       | 0            | 5/6           | 40 ms          |
-| Motion blur (8 px shake)         | 6/6          | 22/50         | 0       | 28           | 2/6           | 35 ms          |
-| Finger over a corner marker      | 6/6          | 41/50         | 0       | 9            | 4/6           | 38 ms          |
-| Uneven lighting (vignette)       | 6/6          | 50/50         | 0       | 0            | 6/6           | 40 ms          |
-| **Total**                        | 100.0%       | **88.4%**     | 0.0%    | 11.6%        | 74.2%         | 40 ms (p95 44) |
+| Direct render                    | 6/6          | 50/50         | 0       | 0            | 6/6           | 35 ms          |
+| Camera (mild perspective, noise) | 6/6          | 50/50         | 0       | 0            | 6/6           | 31 ms          |
+| Strong perspective               | 6/6          | 50/50         | 0       | 0            | 6/6           | 28 ms          |
+| Dim lighting                     | 6/6          | 50/50         | 0       | 0            | 6/6           | 27 ms          |
+| Motion/focus blur                | 6/6          | 37/50         | 0       | 13           | 1/6           | 27 ms          |
+| Glare                            | 6/6          | 37/50         | 0       | 13           | 1/6           | 26 ms          |
+| Low resolution (640×360)         | 6/6          | 49/50         | 0       | 1            | 6/6           | 23 ms          |
+| Camera roll (12°)                | 6/6          | 50/50         | 0       | 0            | 5/6           | 26 ms          |
+| Motion blur (8 px shake)         | 6/6          | 22/50         | 0       | 28           | 2/6           | 25 ms          |
+| Finger over a corner marker      | 6/6          | 41/50         | 0       | 9            | 4/6           | 25 ms          |
+| Uneven lighting (vignette)       | 6/6          | 50/50         | 0       | 0            | 6/6           | 26 ms          |
+| **Total**                        | 100.0%       | **88.4%**     | 0.0%    | 11.6%        | 74.2%         | 27 ms (p95 32) |
 
 ## Learned CNN (rivervanta-cardnet@1.0.0, ONNX Runtime Web WASM)
 
@@ -33,16 +33,16 @@ Fixtures: original synthetic RiverVanta scenes (6 per condition, 8 labelled card
 | Dim lighting                     | 6/6          | 50/50         | 0       | 0            | 6/6           | 40 ms          |
 | Motion/focus blur                | 6/6          | 47/50         | 0       | 3            | 1/6           | 40 ms          |
 | Glare                            | 6/6          | 40/50         | 0       | 10           | 1/6           | 36 ms          |
-| Low resolution (640×360)         | 6/6          | 50/50         | 0       | 0            | 6/6           | 35 ms          |
-| Camera roll (12°)                | 6/6          | 50/50         | 0       | 0            | 5/6           | 39 ms          |
-| Motion blur (8 px shake)         | 6/6          | 37/50         | 1       | 12           | 2/6           | 35 ms          |
+| Low resolution (640×360)         | 6/6          | 50/50         | 0       | 0            | 6/6           | 36 ms          |
+| Camera roll (12°)                | 6/6          | 50/50         | 0       | 0            | 5/6           | 40 ms          |
+| Motion blur (8 px shake)         | 6/6          | 37/50         | 1       | 12           | 2/6           | 36 ms          |
 | Finger over a corner marker      | 6/6          | 43/50         | 0       | 7            | 4/6           | 38 ms          |
 | Uneven lighting (vignette)       | 6/6          | 50/50         | 0       | 0            | 6/6           | 39 ms          |
-| **Total**                        | 100.0%       | **94.0%**     | 0.2%    | 5.8%         | 74.2%         | 39 ms (p95 42) |
+| **Total**                        | 100.0%       | **94.0%**     | 0.2%    | 5.8%         | 74.2%         | 39 ms (p95 43) |
 
 ## Equity engine
 
 | Task                               | Work                | Time                                   |
 | ---------------------------------- | ------------------- | -------------------------------------- |
-| Exact heads-up preflop (AA vs KK)  | 1,712,304 boards    | 195 ms (17,530,993 hand evaluations/s) |
+| Exact heads-up preflop (AA vs KK)  | 1,712,304 boards    | 197 ms (17,375,322 hand evaluations/s) |
 | Monte Carlo, 3-way, 100,000 trials | 300,000 evaluations | 39 ms                                  |

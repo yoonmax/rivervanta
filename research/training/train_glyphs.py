@@ -45,7 +45,12 @@ def main() -> None:
     @torch.no_grad()
     def acc(mask: np.ndarray) -> float:
         model.eval()
-        pred = torch.cat([model(tensor(x[mask][i : i + 1024])).argmax(1) for i in range(0, int(mask.sum()), 1024)])
+        pred = torch.cat(
+            [
+                model(tensor(x[mask][i : i + 1024])).argmax(1)
+                for i in range(0, int(mask.sum()), 1024)
+            ]
+        )
         return float((pred.numpy() == y[mask]).mean())
 
     hist, best, t0 = [], (-1.0, None), time.time()
@@ -79,7 +84,11 @@ def main() -> None:
         "test_samples": int(te.sum()),
         "history": hist,
         "train_seconds": round(time.time() - t0, 1),
-        "hardware": {"platform": platform.platform(), "torch": torch.__version__, "threads": torch.get_num_threads()},
+        "hardware": {
+            "platform": platform.platform(),
+            "torch": torch.__version__,
+            "threads": torch.get_num_threads(),
+        },
     }
     (out / "metrics.json").write_text(json.dumps(metrics, indent=2))
     print(f"val {best[0]:.4f} test {metrics['test_acc']:.4f}")

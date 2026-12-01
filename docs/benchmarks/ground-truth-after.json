@@ -1,6 +1,6 @@
 {
   "label": "after",
-  "date": "2026-12-01T18:26:07.361Z",
+  "date": "2026-12-01T18:52:08.600Z",
   "sources": {
     "img_0043": {
       "source": "IMG_0043.MOV",
@@ -15,7 +15,7 @@
       "heroExact": 0.96,
       "heroFrames": 25,
       "potExact": 0,
-      "meanLatencyMs": 119.26675400000005,
+      "meanLatencyMs": 72.9338857419355,
       "perFrame": [
         {
           "t": 1.5,
@@ -280,7 +280,7 @@
       "heroExact": 0.6666666666666666,
       "heroFrames": 12,
       "potExact": 0,
-      "meanLatencyMs": 228.20357600000014,
+      "meanLatencyMs": 136.31767900000008,
       "perFrame": [
         {
           "t": 25,
@@ -433,7 +433,7 @@
       "heroExact": 0.5714285714285714,
       "heroFrames": 14,
       "potExact": 0,
-      "meanLatencyMs": 218.39926049999985,
+      "meanLatencyMs": 127.56303906250002,
       "perFrame": [
         {
           "t": 52,

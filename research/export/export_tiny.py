@@ -29,7 +29,11 @@ def b64(a: np.ndarray) -> str:
 def fold(conv: nn.Conv2d, bn: nn.BatchNorm2d) -> tuple[np.ndarray, np.ndarray]:
     w = conv.weight.detach().numpy()
     scale = (bn.weight / torch.sqrt(bn.running_var + bn.eps)).detach().numpy()
-    shift = (bn.bias - bn.running_mean * bn.weight / torch.sqrt(bn.running_var + bn.eps)).detach().numpy()
+    shift = (
+        (bn.bias - bn.running_mean * bn.weight / torch.sqrt(bn.running_var + bn.eps))
+        .detach()
+        .numpy()
+    )
     return w * scale[:, None, None, None], shift
 
 
@@ -48,13 +52,30 @@ def main() -> None:
         if isinstance(m, nn.Sequential):
             conv, bn = m[0], m[1]
             w, b = fold(conv, bn)
-            layers.append({"type": "conv", "in": conv.in_channels, "out": conv.out_channels, "relu": True, "w": b64(w), "b": b64(b)})
+            layers.append(
+                {
+                    "type": "conv",
+                    "in": conv.in_channels,
+                    "out": conv.out_channels,
+                    "relu": True,
+                    "w": b64(w),
+                    "b": b64(b),
+                }
+            )
         elif isinstance(m, nn.MaxPool2d):
             layers.append({"type": "maxpool"})
         elif isinstance(m, nn.AdaptiveAvgPool2d):
             layers.append({"type": "gap"})
     lin = model.head[2]
-    layers.append({"type": "linear", "in": lin.in_features, "out": lin.out_features, "w": b64(lin.weight.detach().numpy()), "b": b64(lin.bias.detach().numpy())})
+    layers.append(
+        {
+            "type": "linear",
+            "in": lin.in_features,
+            "out": lin.out_features,
+            "w": b64(lin.weight.detach().numpy()),
+            "b": b64(lin.bias.detach().numpy()),
+        }
+    )
     metrics = json.loads((run / "metrics.json").read_text())
     spec = {
         "name": "rivervanta-glyphnet",

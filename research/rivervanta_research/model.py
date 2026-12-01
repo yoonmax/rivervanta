@@ -59,7 +59,9 @@ class GlyphNet(nn.Module):
     TypeScript engine on phones without downloading ONNX Runtime.
     """
 
-    def __init__(self, classes: int = 18, width: tuple[int, int, int, int] = (12, 24, 48, 64)) -> None:
+    def __init__(
+        self, classes: int = 18, width: tuple[int, int, int, int] = (12, 24, 48, 64)
+    ) -> None:
         super().__init__()
         a, b, c, d = width
         self.features = nn.Sequential(
