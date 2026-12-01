@@ -1,4 +1,9 @@
-import { createRng, type AnalysisResult, type EquityPlayerResult, type Rng } from '@rivervanta/shared';
+import {
+  createRng,
+  type AnalysisResult,
+  type EquityPlayerResult,
+  type Rng,
+} from '@rivervanta/shared';
 import { evaluateInts, evaluateOmahaInts } from './evaluator';
 import type { Combo } from './range';
 
@@ -59,7 +64,8 @@ function validate(req: EquityRequest): void {
   }
   const seen = new Set<number>();
   const add = (c: number, where: string): void => {
-    if (!Number.isInteger(c) || c < 0 || c > 51) throw new EquityInputError(`Invalid card in ${where}`);
+    if (!Number.isInteger(c) || c < 0 || c > 51)
+      throw new EquityInputError(`Invalid card in ${where}`);
     if (seen.has(c)) throw new EquityInputError(`Duplicate card detected in ${where}`);
     seen.add(c);
   };
@@ -194,7 +200,9 @@ function finalise(
     );
   }
   if (method === 'monte-carlo') {
-    assumptions.push(`Monte Carlo estimate; standard errors are reported per player (n=${acc.samples}).`);
+    assumptions.push(
+      `Monte Carlo estimate; standard errors are reported per player (n=${acc.samples}).`,
+    );
   }
   if (n > 2) assumptions.push('Multi-way: ties are split evenly among tied players.');
   return {
@@ -229,7 +237,8 @@ export function calculateEquity(req: EquityRequest): AnalysisResult {
 function holeCandidates(p: EquityPlayerInput, holeCount: number, used: Uint8Array): Combo[] {
   if (p.kind === 'range') return p.combos.filter((c) => !used[c.c1] && !used[c.c2]);
   if (p.kind === 'random') {
-    if (holeCount !== 2) throw new EquityInputError('Exact enumeration of random Omaha hands is not supported');
+    if (holeCount !== 2)
+      throw new EquityInputError('Exact enumeration of random Omaha hands is not supported');
     const out: Combo[] = [];
     for (let a = 51; a >= 0; a--) {
       if (used[a]) continue;
@@ -294,7 +303,8 @@ function enumerateExact(req: EquityRequest): Accumulator {
     }
   };
   assign(0, 1);
-  if (acc.weight === 0) throw new EquityInputError('No valid card assignment exists for these ranges');
+  if (acc.weight === 0)
+    throw new EquityInputError('No valid card assignment exists for these ranges');
   return acc;
 }
 
@@ -339,11 +349,15 @@ function monteCarlo(req: EquityRequest, rng: Rng): Accumulator {
   req.players.forEach((p) => p.kind === 'hand' && p.cards.forEach((c) => (baseUsed[c] = 1)));
 
   const samplers = req.players.map((p) =>
-    p.kind === 'range' ? makeSampler(p.combos.filter((c) => !baseUsed[c.c1] && !baseUsed[c.c2])) : null,
+    p.kind === 'range'
+      ? makeSampler(p.combos.filter((c) => !baseUsed[c.c1] && !baseUsed[c.c2]))
+      : null,
   );
   samplers.forEach((s, i) => {
     if (s && s.combos.length === 0) {
-      throw new EquityInputError(`${req.players[i]!.label}'s range is empty after removing known cards`);
+      throw new EquityInputError(
+        `${req.players[i]!.label}'s range is empty after removing known cards`,
+      );
     }
   });
 
@@ -367,7 +381,9 @@ function monteCarlo(req: EquityRequest, rng: Rng): Accumulator {
   let done = 0;
   outer: while (done < trials) {
     if (++attempts > maxAttempts) {
-      throw new EquityInputError('Ranges conflict too often to sample; check for overlapping combos');
+      throw new EquityInputError(
+        'Ranges conflict too often to sample; check for overlapping combos',
+      );
     }
     used.set(baseUsed);
     for (let p = 0; p < n; p++) {
@@ -384,7 +400,8 @@ function monteCarlo(req: EquityRequest, rng: Rng): Accumulator {
       }
     }
     for (let p = 0; p < n; p++) {
-      if (req.players[p]!.kind === 'random') for (let i = 0; i < holeCount; i++) holes[p]![i] = drawCard();
+      if (req.players[p]!.kind === 'random')
+        for (let i = 0; i < holeCount; i++) holes[p]![i] = drawCard();
     }
     for (let i = 0; i < board.length; i++) fullBoard[i] = board[i]!;
     for (let i = board.length; i < 5; i++) fullBoard[i] = drawCard();

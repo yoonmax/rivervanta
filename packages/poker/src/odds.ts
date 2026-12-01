@@ -103,7 +103,12 @@ export function compareDecisions(input: DecisionComparisonInput): DecisionCompar
   const options: DecisionOption[] = [];
   const effectiveCall = Math.min(toCall, heroStack);
   if (toCall > 0) {
-    options.push({ id: 'fold', label: 'Fold', ev: 0, detail: 'Baseline: forfeits the pot, invests nothing further.' });
+    options.push({
+      id: 'fold',
+      label: 'Fold',
+      ev: 0,
+      detail: 'Baseline: forfeits the pot, invests nothing further.',
+    });
     options.push({
       id: 'call',
       label: `Call ${round(effectiveCall)}`,

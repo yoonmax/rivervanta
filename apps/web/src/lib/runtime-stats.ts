@@ -1,5 +1,10 @@
 import { create } from 'zustand';
-import type { ClassifierKind, FrameQuality, PipelineStage, RecognitionStatus } from '@rivervanta/shared';
+import type {
+  ClassifierKind,
+  FrameQuality,
+  PipelineStage,
+  RecognitionStatus,
+} from '@rivervanta/shared';
 
 /** Live measurements shared between the scanner and the diagnostics dashboard. Never synthesised. */
 export interface RuntimeStats {

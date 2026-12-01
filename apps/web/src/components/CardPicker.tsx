@@ -2,7 +2,12 @@ import { CARD_RANKS, CARD_SUITS, cardToInt, SUIT_SYMBOLS, type Card } from '@riv
 import { cn } from '@rivervanta/ui';
 import { Sheet } from './Sheet';
 
-const SUIT_COLOR = { s: 'text-[#C9D3E6]', h: 'text-[#EF6F86]', d: 'text-[#6F94FF]', c: 'text-[#42D6A4]' } as const;
+const SUIT_COLOR = {
+  s: 'text-[#C9D3E6]',
+  h: 'text-[#EF6F86]',
+  d: 'text-[#6F94FF]',
+  c: 'text-[#42D6A4]',
+} as const;
 
 export function CardPicker({
   open,
@@ -20,7 +25,12 @@ export function CardPicker({
   readonly title?: string;
 }) {
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={title} description="Cards already in use are disabled to prevent duplicates.">
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={title}
+      description="Cards already in use are disabled to prevent duplicates."
+    >
       <div className="grid gap-1.5" style={{ gridTemplateColumns: 'repeat(13, minmax(0, 1fr))' }}>
         {CARD_SUITS.map((suit) =>
           [...CARD_RANKS].reverse().map((rank) => {
@@ -50,7 +60,14 @@ export function CardPicker({
         )}
       </div>
       {onClear && (
-        <button type="button" onClick={() => { onClear(); onOpenChange(false); }} className="mt-4 h-11 w-full rounded-xl border border-line text-sm text-muted hover:text-text">
+        <button
+          type="button"
+          onClick={() => {
+            onClear();
+            onOpenChange(false);
+          }}
+          className="mt-4 h-11 w-full rounded-xl border border-line text-sm text-muted hover:text-text"
+        >
           Clear this slot
         </button>
       )}

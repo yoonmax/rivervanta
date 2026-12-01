@@ -47,7 +47,12 @@ export function DetectionOverlay({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, rect.width, rect.height);
       if (!result) return;
-      const fit = containRect(rect.width, rect.height, result.inputSize.width, result.inputSize.height);
+      const fit = containRect(
+        rect.width,
+        rect.height,
+        result.inputSize.width,
+        result.inputSize.height,
+      );
       const sx = fit.w / result.inputSize.width;
       const sy = fit.h / result.inputSize.height;
       const map = (p: { x: number; y: number }) => ({ x: fit.x + p.x * sx, y: fit.y + p.y * sy });
@@ -64,12 +69,19 @@ export function DetectionOverlay({
         ctx.setLineDash([4, 4]);
         ctx.strokeStyle = '#F2BC63';
         ctx.lineWidth = 1.5;
-        poly(calibration.map((p) => ({ x: p.x * result.inputSize.width, y: p.y * result.inputSize.height })) as unknown as Quad);
+        poly(
+          calibration.map((p) => ({
+            x: p.x * result.inputSize.width,
+            y: p.y * result.inputSize.height,
+          })) as unknown as Quad,
+        );
         ctx.stroke();
         ctx.setLineDash([]);
       }
       if (result.screen.quad) {
-        ctx.strokeStyle = result.screen.controlledScene ? 'rgba(86,126,244,0.9)' : 'rgba(242,188,99,0.9)';
+        ctx.strokeStyle = result.screen.controlledScene
+          ? 'rgba(86,126,244,0.9)'
+          : 'rgba(242,188,99,0.9)';
         ctx.lineWidth = 1.5;
         ctx.setLineDash([6, 5]);
         poly(result.screen.quad);
@@ -96,7 +108,13 @@ export function DetectionOverlay({
         }
         ctx.stroke();
         if (!showLabels) continue;
-        const card = d.kind === 'card' ? result.cards.find((c) => c.box && Math.abs(c.box.x - d.box.x) < 0.5 && Math.abs(c.box.y - d.box.y) < 0.5) : null;
+        const card =
+          d.kind === 'card'
+            ? result.cards.find(
+                (c) =>
+                  c.box && Math.abs(c.box.x - d.box.x) < 0.5 && Math.abs(c.box.y - d.box.y) < 0.5,
+              )
+            : null;
         const text =
           d.kind === 'card'
             ? `${card?.card ? cardLabel(card.card) : d.label === 'unresolved region' ? 'merged' : '?'} ${Math.round(d.confidence.score * 100)}`
@@ -114,5 +132,11 @@ export function DetectionOverlay({
     ro.observe(canvas);
     return () => ro.disconnect();
   }, [result, showLabels, calibration]);
-  return <canvas ref={ref} className={className ?? 'pointer-events-none absolute inset-0 h-full w-full'} aria-hidden />;
+  return (
+    <canvas
+      ref={ref}
+      className={className ?? 'pointer-events-none absolute inset-0 h-full w-full'}
+      aria-hidden
+    />
+  );
 }

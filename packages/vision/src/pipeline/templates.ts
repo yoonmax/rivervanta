@@ -67,7 +67,15 @@ function renderRoi(
   roi: { x: number; y: number; w: number; h: number; outW: number; outH: number },
 ): RgbaImage {
   const scale = roi.outW / roi.w;
-  const bg = { t: 'rect' as const, x: roi.x - 50, y: roi.y - 50, w: roi.w + 100, h: roi.h + 100, r: 0, fill: FACE };
+  const bg = {
+    t: 'rect' as const,
+    x: roi.x - 50,
+    y: roi.y - 50,
+    w: roi.w + 100,
+    h: roi.h + 100,
+    r: 0,
+    fill: FACE,
+  };
   return rasterize([bg, ...prims], roi.outW, roi.outH, scale, roi.x, roi.y);
 }
 
@@ -79,11 +87,22 @@ export function getTemplates(): { ranks: Template[]; suits: Template[]; digits: 
   const { layout } = CARD_SPEC;
   const rb = layout.rankBox;
   const ranks = CARD_RANKS.map((rank) =>
-    makeTemplate(rank, inkMap(renderRoi(glyphPrimitives(rank, rb.x, rb.y, rb.w, rb.h, layout.rankStroke, '#000000'), RANK_ROI))),
+    makeTemplate(
+      rank,
+      inkMap(
+        renderRoi(
+          glyphPrimitives(rank, rb.x, rb.y, rb.w, rb.h, layout.rankStroke, '#000000'),
+          RANK_ROI,
+        ),
+      ),
+    ),
   );
   const bb = layout.bigSuitBox;
   const suits = CARD_SUITS.map((suit) =>
-    makeTemplate(suit, inkMap(renderRoi(suitPrimitives(suit, bb.x, bb.y, bb.w, '#000000'), SUIT_ROI))),
+    makeTemplate(
+      suit,
+      inkMap(renderRoi(suitPrimitives(suit, bb.x, bb.y, bb.w, '#000000'), SUIT_ROI)),
+    ),
   );
   const digits = '0123456789'.split('').map((ch) => makeTemplate(ch, inkMap(renderDigit(ch))));
   cache = { ranks, suits, digits };
@@ -138,11 +157,13 @@ export function suitColorPrototypes(): Record<CardSuit, [number, number, number,
 }
 
 /** [r, g, b chromaticity, relative luma] of an ink colour white-balanced against the face. */
-export function colorFeature(rgb: readonly number[], face: readonly number[]): [number, number, number, number] {
+export function colorFeature(
+  rgb: readonly number[],
+  face: readonly number[],
+): [number, number, number, number] {
   const r = rgb[0]! / Math.max(1, face[0]!);
   const g = rgb[1]! / Math.max(1, face[1]!);
   const b = rgb[2]! / Math.max(1, face[2]!);
   const s = r + g + b + 1e-6;
-  return [r / s, g / s, b / s, (0.299 * r + 0.587 * g + 0.114 * b)];
+  return [r / s, g / s, b / s, 0.299 * r + 0.587 * g + 0.114 * b];
 }
-

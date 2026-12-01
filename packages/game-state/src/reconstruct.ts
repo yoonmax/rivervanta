@@ -39,7 +39,11 @@ export function frameObservationFrom(result: {
   table: TableObservation | null;
   issues: readonly ValidationIssue[];
 }): FrameObservation {
-  const cards = result.table ? [...result.table.board, ...result.table.players.flatMap((p) => p.holeCards)].filter((c) => c.status === 'identified') : [];
+  const cards = result.table
+    ? [...result.table.board, ...result.table.players.flatMap((p) => p.holeCards)].filter(
+        (c) => c.status === 'identified',
+      )
+    : [];
   return {
     frameId: result.frameId,
     timestamp: result.timestamp,
@@ -47,7 +51,9 @@ export function frameObservationFrom(result: {
     status: result.status,
     table: result.table,
     issues: result.issues,
-    meanConfidence: cards.length ? cards.reduce((a, c) => a + c.confidence.score, 0) / cards.length : null,
+    meanConfidence: cards.length
+      ? cards.reduce((a, c) => a + c.confidence.score, 0) / cards.length
+      : null,
   };
 }
 
@@ -56,7 +62,10 @@ export interface ReconstructOptions {
   readonly minConfidence?: number;
 }
 
-export function reconstructHand(frames: readonly FrameObservation[], opts: ReconstructOptions): CompletedHand {
+export function reconstructHand(
+  frames: readonly FrameObservation[],
+  opts: ReconstructOptions,
+): CompletedHand {
   const minConf = opts.minConfidence ?? 0.55;
   const withTable = frames.filter((f) => f.table);
   const timeline: TimelineEvent[] = [];
@@ -97,7 +106,13 @@ export function reconstructHand(frames: readonly FrameObservation[], opts: Recon
     } else if (!best.has(o.slot) && o.status === 'face-down') best.set(o.slot, o);
     const k = cardKey(o);
     if (o.status === 'identified' && lastKey.get(o.slot) !== k && o.confidence.score >= minConf) {
-      timeline.push({ t, mediaTime: mt, kind: 'card', label: `${o.slot} → ${k}`, provenance: 'observed' });
+      timeline.push({
+        t,
+        mediaTime: mt,
+        kind: 'card',
+        label: `${o.slot} → ${k}`,
+        provenance: 'observed',
+      });
     }
     lastKey.set(o.slot, k);
   };
@@ -111,34 +126,73 @@ export function reconstructHand(frames: readonly FrameObservation[], opts: Recon
     if (street !== 'unknown' && streets[streets.length - 1] !== street) {
       if (!streets.includes(street)) {
         streets.push(street);
-        timeline.push({ t: f.timestamp, mediaTime: f.mediaTime, kind: 'street', label: `Street: ${street}`, provenance: 'inferred' });
+        timeline.push({
+          t: f.timestamp,
+          mediaTime: f.mediaTime,
+          kind: 'street',
+          label: `Street: ${street}`,
+          provenance: 'inferred',
+        });
       }
     }
     table.board.forEach((o) => consider(o, f.timestamp, f.mediaTime));
     for (const p of table.players) {
       p.holeCards.forEach((o) => consider(o, f.timestamp, f.mediaTime));
       const prev = statusHistory.get(p.seat);
-      if (prev === 'active' && p.status === 'folded' && street !== 'unknown' && street !== 'showdown') {
-        actions.push({ seat: p.seat, street, type: 'fold', amount: 0, toAmount: 0, allIn: false, provenance: 'inferred' });
-        timeline.push({ t: f.timestamp, mediaTime: f.mediaTime, kind: 'action', label: `Seat ${p.seat} folded (inferred from status change)`, provenance: 'inferred' });
+      if (
+        prev === 'active' &&
+        p.status === 'folded' &&
+        street !== 'unknown' &&
+        street !== 'showdown'
+      ) {
+        actions.push({
+          seat: p.seat,
+          street,
+          type: 'fold',
+          amount: 0,
+          toAmount: 0,
+          allIn: false,
+          provenance: 'inferred',
+        });
+        timeline.push({
+          t: f.timestamp,
+          mediaTime: f.mediaTime,
+          kind: 'action',
+          label: `Seat ${p.seat} folded (inferred from status change)`,
+          provenance: 'inferred',
+        });
       }
       if (p.status !== 'unknown') statusHistory.set(p.seat, p.status);
     }
-    if (table.pot?.value != null && table.pot.confidence.score >= 0.4 && table.pot.value !== lastPot) {
+    if (
+      table.pot?.value != null &&
+      table.pot.confidence.score >= 0.4 &&
+      table.pot.value !== lastPot
+    ) {
       lastPot = table.pot.value;
-      timeline.push({ t: f.timestamp, mediaTime: f.mediaTime, kind: 'pot', label: `Pot ${lastPot}`, provenance: 'observed' });
+      timeline.push({
+        t: f.timestamp,
+        mediaTime: f.mediaTime,
+        kind: 'pot',
+        label: `Pot ${lastPot}`,
+        provenance: 'observed',
+      });
     }
   }
 
   const last = withTable[withTable.length - 1]!.table!;
-  const board: CardObservation[] = last.board.map((b) => best.get(b.slot) ?? b).filter((b) => b.status === 'identified');
+  const board: CardObservation[] = last.board
+    .map((b) => best.get(b.slot) ?? b)
+    .filter((b) => b.status === 'identified');
   const heroSeat = last.heroSeat;
   const players: CompletedHandPlayer[] = last.players
     .filter((p) => p.status !== 'empty')
     .map((p) => ({
       seat: p.seat,
       isHero: p.isHero,
-      holeCards: p.holeCards.map((h) => best.get(h.slot) ?? h).filter((h) => h.status !== 'not-visible'),
+      holeCards: p.holeCards
+        .map((h) => best.get(h.slot) ?? h)
+        .filter((h) => h.status !== 'not-visible'),
       startingStack: null,
       finalStack: p.stack?.value ?? null,
       won: null,
@@ -149,20 +203,31 @@ export function reconstructHand(frames: readonly FrameObservation[], opts: Recon
   issues.push(...dupes);
 
   const hero = players.find((p) => p.isHero);
-  const heroKnown = hero ? hero.holeCards.filter((h) => h.status === 'identified').length === 2 : false;
+  const heroKnown = hero
+    ? hero.holeCards.filter((h) => h.status === 'identified').length === 2
+    : false;
   if (!heroKnown) missing.push('Hero hole cards were not identified with sufficient confidence.');
   if (board.length < 5) missing.push(`Only ${board.length} of 5 community cards were observed.`);
   if (lastPot === null) missing.push('Pot size was not read with sufficient confidence.');
   missing.push('Individual bet sizes are not observed by the recogniser; only folds are inferred.');
 
   const variant = last.variant.value;
-  if (variant === 'unknown') missing.push('Poker variant was not verified (controlled-scene signature absent).');
+  if (variant === 'unknown')
+    missing.push('Poker variant was not verified (controlled-scene signature absent).');
 
   // Showdown: evaluate every player whose cards are fully known (inferred result).
-  const shown = players.filter((p) => p.finalStatus !== 'folded' && p.holeCards.length === 2 && p.holeCards.every((h) => h.status === 'identified'));
+  const shown = players.filter(
+    (p) =>
+      p.finalStatus !== 'folded' &&
+      p.holeCards.length === 2 &&
+      p.holeCards.every((h) => h.status === 'identified'),
+  );
   if (board.length === 5 && shown.length >= 2 && dupes.length === 0) {
     const boardInts = board.map((b) => cardToInt(b.card!));
-    const vals = shown.map((p) => ({ p, v: evaluateInts([...p.holeCards.map((h) => cardToInt(h.card!)), ...boardInts]) }));
+    const vals = shown.map((p) => ({
+      p,
+      v: evaluateInts([...p.holeCards.map((h) => cardToInt(h.card!)), ...boardInts]),
+    }));
     const top = Math.max(...vals.map((x) => x.v));
     const w = vals.filter((x) => x.v === top);
     timeline.push({
@@ -177,7 +242,11 @@ export function reconstructHand(frames: readonly FrameObservation[], opts: Recon
   }
 
   const completeness: HandCompleteness =
-    heroKnown && board.length === 5 && dupes.length === 0 ? 'complete' : heroKnown || board.length >= 3 ? 'partial' : 'insufficient';
+    heroKnown && board.length === 5 && dupes.length === 0
+      ? 'complete'
+      : heroKnown || board.length >= 3
+        ? 'partial'
+        : 'insufficient';
 
   return {
     id: createId('hand'),
@@ -216,9 +285,20 @@ export function completedHandFromSimulation(state: EngineState): CompletedHand {
     provenance: 'simulator',
   }));
   for (const w of state.winners) {
-    timeline.push({ t: timeline.length, mediaTime: null, kind: 'note', label: `Seat ${w.seat} wins ${w.amount}${w.handLabel ? ` with ${w.handLabel}` : ''}`, provenance: 'simulator' });
+    timeline.push({
+      t: timeline.length,
+      mediaTime: null,
+      kind: 'note',
+      label: `Seat ${w.seat} wins ${w.amount}${w.handLabel ? ` with ${w.handLabel}` : ''}`,
+      provenance: 'simulator',
+    });
   }
-  const streets = (['preflop', 'flop', 'turn', 'river'] as const).filter((st) => st === 'preflop' || state.actions.some((a) => a.street === st) || state.board.length >= ({ flop: 3, turn: 4, river: 5 } as const)[st]);
+  const streets = (['preflop', 'flop', 'turn', 'river'] as const).filter(
+    (st) =>
+      st === 'preflop' ||
+      state.actions.some((a) => a.street === st) ||
+      state.board.length >= ({ flop: 3, turn: 4, river: 5 } as const)[st],
+  );
   return {
     id: createId('hand'),
     createdAt: new Date().toISOString(),

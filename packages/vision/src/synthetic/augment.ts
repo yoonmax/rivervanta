@@ -27,14 +27,31 @@ export interface CaptureOptions {
   /** Gaussian-ish noise standard deviation in 0..255 units. */
   readonly noise?: number;
   /** Specular glare blob. */
-  readonly glare?: { readonly x: number; readonly y: number; readonly radius: number; readonly strength: number };
+  readonly glare?: {
+    readonly x: number;
+    readonly y: number;
+    readonly radius: number;
+    readonly strength: number;
+  };
   /** Opaque occluding rectangles in output coordinates. */
-  readonly occlusions?: readonly { x: number; y: number; w: number; h: number; color?: readonly [number, number, number] }[];
+  readonly occlusions?: readonly {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    color?: readonly [number, number, number];
+  }[];
   readonly background?: readonly [number, number, number];
   readonly seed?: number;
 }
 
-export function randomQuad(width: number, height: number, jitter: number, seed: number, margin = 0.08): Quad {
+export function randomQuad(
+  width: number,
+  height: number,
+  jitter: number,
+  seed: number,
+  margin = 0.08,
+): Quad {
   const rng = createRng(seed);
   const j = (): number => (rng.next() * 2 - 1) * jitter;
   const mx = width * margin;
@@ -99,7 +116,13 @@ export function simulateCapture(display: RgbaImage, opts: CaptureOptions): RgbaI
   const H = computeHomography(srcCorners, quad);
   const Hinv = H && invert3(H);
   if (!Hinv) throw new Error('Degenerate capture quad');
-  let img = warpPerspective(display, Hinv, opts.width, opts.height, opts.background ?? [18, 18, 20]);
+  let img = warpPerspective(
+    display,
+    Hinv,
+    opts.width,
+    opts.height,
+    opts.background ?? [18, 18, 20],
+  );
 
   if (opts.occlusions?.length) {
     const d = img.data;
@@ -125,7 +148,8 @@ export function simulateCapture(display: RgbaImage, opts: CaptureOptions): RgbaI
   const noise = opts.noise ?? 0;
   const glare = opts.glare;
   const d = img.data;
-  const needsPixelPass = gain !== 1 || bias !== 0 || gamma !== 1 || noise > 0 || glare || tint.some((t) => t !== 1);
+  const needsPixelPass =
+    gain !== 1 || bias !== 0 || gamma !== 1 || noise > 0 || glare || tint.some((t) => t !== 1);
   if (needsPixelPass) {
     for (let y = 0; y < img.height; y++) {
       for (let x = 0; x < img.width; x++) {

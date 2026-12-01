@@ -1,8 +1,15 @@
 /// <reference lib="webworker" />
 import type { ClassifierKind, Quad, RecognitionResult } from '@rivervanta/shared';
-import { TemplateCardClassifier, recognizeFrame, runRecognitionBenchmark, type CardClassifier, type RecognitionBenchmark, type RgbaImage } from '@rivervanta/vision';
+import {
+  TemplateCardClassifier,
+  recognizeFrame,
+  runRecognitionBenchmark,
+  type CardClassifier,
+  type RecognitionBenchmark,
+  type RgbaImage,
+} from '@rivervanta/vision';
 import { serveRpc } from '../lib/rpc';
-import { OnnxCardClassifier } from './onnx-classifier';
+import { loadOnnxClassifier } from './onnx-classifier';
 
 export interface ProcessRequest {
   readonly bitmap?: ImageBitmap;
@@ -28,7 +35,12 @@ let classifier: CardClassifier = new TemplateCardClassifier();
 let canvas: OffscreenCanvas | null = null;
 
 function toImage(req: ProcessRequest): RgbaImage {
-  if (req.image) return { width: req.image.width, height: req.image.height, data: new Uint8ClampedArray(req.image.buffer) };
+  if (req.image)
+    return {
+      width: req.image.width,
+      height: req.image.height,
+      data: new Uint8ClampedArray(req.image.buffer),
+    };
   const bmp = req.bitmap!;
   const scale = Math.min(1, req.maxSide / Math.max(bmp.width, bmp.height));
   const w = Math.max(1, Math.round(bmp.width * scale));
@@ -47,25 +59,44 @@ serveRpc({
     const img = toImage(req);
     const transferMs = performance.now() - t0;
     const manualQuad = req.calibration
-      ? (req.calibration.map((p) => ({ x: p.x * img.width, y: p.y * img.height })) as unknown as Quad)
+      ? (req.calibration.map((p) => ({
+          x: p.x * img.width,
+          y: p.y * img.height,
+        })) as unknown as Quad)
       : null;
     const res = await recognizeFrame(
       img,
-      { frameId: req.frameId, timestamp: req.timestamp, mediaTime: req.mediaTime, source: req.source },
+      {
+        frameId: req.frameId,
+        timestamp: req.timestamp,
+        mediaTime: req.mediaTime,
+        source: req.source,
+      },
       { classifier, rectifiedScale: req.rectifiedScale, manualQuad },
     );
     const { debug, ...result } = res;
     let rectified: ProcessResponse['rectified'] = null;
     if (req.wantRectified && debug.rectified) {
       const copy = new Uint8ClampedArray(debug.rectified.data);
-      rectified = { width: debug.rectified.width, height: debug.rectified.height, buffer: copy.buffer };
+      rectified = {
+        width: debug.rectified.width,
+        height: debug.rectified.height,
+        buffer: copy.buffer,
+      };
     }
-    const response: ProcessResponse = { result: { ...result, timings: { ...result.timings, acquire: Math.round(transferMs * 100) / 100 } }, transferMs, rectified };
+    const response: ProcessResponse = {
+      result: {
+        ...result,
+        timings: { ...result.timings, acquire: Math.round(transferMs * 100) / 100 },
+      },
+      transferMs,
+      rectified,
+    };
     return response;
   },
   async setClassifier(kind: ClassifierKind): Promise<{ kind: ClassifierKind; version: string }> {
     if (kind === 'onnx') {
-      const next = await OnnxCardClassifier.load();
+      const next = await loadOnnxClassifier();
       classifier.dispose?.();
       classifier = next;
     } else {

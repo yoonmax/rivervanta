@@ -6,7 +6,21 @@
  *  - integer codes `0..51` (`rankIndex * 4 + suitIndex`) for hot loops in the evaluator.
  */
 
-export const CARD_RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K', 'A'] as const;
+export const CARD_RANKS = [
+  '2',
+  '3',
+  '4',
+  '5',
+  '6',
+  '7',
+  '8',
+  '9',
+  'T',
+  'J',
+  'Q',
+  'K',
+  'A',
+] as const;
 export const CARD_SUITS = ['s', 'h', 'd', 'c'] as const;
 
 export type CardRank = (typeof CARD_RANKS)[number];
@@ -155,7 +169,8 @@ export function fullDeck(): Card[] {
 }
 
 export function formatCard(card: Card, style: 'code' | 'symbol' = 'code'): string {
-  if (style === 'symbol') return `${card.rank === 'T' ? '10' : card.rank}${SUIT_SYMBOLS[card.suit]}`;
+  if (style === 'symbol')
+    return `${card.rank === 'T' ? '10' : card.rank}${SUIT_SYMBOLS[card.suit]}`;
   return cardToCode(card);
 }
 

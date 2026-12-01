@@ -1,14 +1,42 @@
 import { Camera, CameraOff, Crosshair, Info, Pause, Play, Save, SwitchCamera } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { TemporalTracker, frameObservationFrom, reconstructHand, type TemporalSnapshot } from '@rivervanta/game-state';
-import { cardToInt, createId, formatCard, type FrameObservation, type Quad, type RecognitionResult } from '@rivervanta/shared';
-import { Badge, Button, Metric, Panel, PanelHeader, SectionLabel, StatusDot, cn } from '@rivervanta/ui';
+import {
+  TemporalTracker,
+  frameObservationFrom,
+  reconstructHand,
+  type TemporalSnapshot,
+} from '@rivervanta/game-state';
+import {
+  cardToInt,
+  createId,
+  formatCard,
+  type FrameObservation,
+  type Quad,
+  type RecognitionResult,
+} from '@rivervanta/shared';
+import {
+  Badge,
+  Button,
+  Metric,
+  Panel,
+  PanelHeader,
+  SectionLabel,
+  StatusDot,
+  cn,
+} from '@rivervanta/ui';
 import { PageHeader } from '../components/AppShell';
 import { CalibrationEditor, DEFAULT_QUAD, type NormQuad } from '../components/CalibrationEditor';
 import { DetectionOverlay } from '../components/DetectionOverlay';
 import { IssueList, StatusBadge, TableSummary } from '../components/RecognitionPanel';
 import { EquityBar } from '../components/charts';
-import { CAMERA_ERROR_COPY, CameraError, listCameras, mapCameraError, startCamera, stopStream } from '../lib/camera';
+import {
+  CAMERA_ERROR_COPY,
+  CameraError,
+  listCameras,
+  mapCameraError,
+  startCamera,
+  stopStream,
+} from '../lib/camera';
 import { saveSession } from '../lib/db';
 import { analyseLab } from '../lib/equity-client';
 import { ms, pct } from '../lib/format';
@@ -83,11 +111,15 @@ export default function Scanner() {
           last = now;
           const t0 = performance.now();
           void grabFrame(video, preset.maxSide).then(async (frame) => {
-            const res = await client.process(frame, { frameId: ++frameId, timestamp: Date.now(), mediaTime: null, source: 'camera' }, {
-              maxSide: preset.maxSide,
-              rectifiedScale: preset.rectifiedScale,
-              calibration: (useSettings.getState().calibration as Quad | null) ?? null,
-            });
+            const res = await client.process(
+              frame,
+              { frameId: ++frameId, timestamp: Date.now(), mediaTime: null, source: 'camera' },
+              {
+                maxSide: preset.maxSide,
+                rectifiedScale: preset.rectifiedScale,
+                calibration: (useSettings.getState().calibration as Quad | null) ?? null,
+              },
+            );
             if (!res || !active) return;
             const latency = performance.now() - t0;
             times.push(performance.now());
@@ -97,7 +129,8 @@ export default function Scanner() {
             const snap = trackerRef.current.push(r);
             setSnapshot(snap);
             framesRef.current.push(frameObservationFrom(r));
-            if (framesRef.current.length > 1200) framesRef.current.splice(0, framesRef.current.length - 1200);
+            if (framesRef.current.length > 1200)
+              framesRef.current.splice(0, framesRef.current.length - 1200);
             const ids = r.cards.filter((c) => c.status === 'identified');
             stats.update({
               processed: client.processed,
@@ -107,7 +140,9 @@ export default function Scanner() {
               stageMs: { ...r.timings, transfer: res.transferMs },
               lastStatus: r.status,
               lastQuality: r.quality,
-              meanConfidence: ids.length ? ids.reduce((a, c) => a + c.confidence.score, 0) / ids.length : null,
+              meanConfidence: ids.length
+                ? ids.reduce((a, c) => a + c.confidence.score, 0) / ids.length
+                : null,
             });
           });
         }
@@ -131,7 +166,11 @@ export default function Scanner() {
       try {
         stop();
         setPhase('starting');
-        const stream = await startCamera({ deviceId, facingMode: settings.facingMode, resolution: settings.resolution });
+        const stream = await startCamera({
+          deviceId,
+          facingMode: settings.facingMode,
+          resolution: settings.resolution,
+        });
         streamRef.current = stream;
         const video = videoRef.current!;
         video.srcObject = stream;
@@ -139,7 +178,10 @@ export default function Scanner() {
         const track = stream.getVideoTracks()[0];
         const s = track?.getSettings();
         stats.update({
-          cameraResolution: s?.width && s.height ? { width: s.width, height: s.height } : { width: video.videoWidth, height: video.videoHeight },
+          cameraResolution:
+            s?.width && s.height
+              ? { width: s.width, height: s.height }
+              : { width: video.videoWidth, height: video.videoHeight },
           cameraLabel: track?.label ?? null,
           frameRate: s?.frameRate ?? null,
         });
@@ -189,9 +231,15 @@ export default function Scanner() {
     if (heroCards.length !== 2) return null;
     const board = table.board.filter((b) => b.status === 'identified' && b.card);
     if (![0, 3, 4, 5].includes(board.length)) return null;
-    const opponents = table.players.filter((p) => !p.isHero && (p.status === 'active' || p.status === 'all-in')).length;
+    const opponents = table.players.filter(
+      (p) => !p.isHero && (p.status === 'active' || p.status === 'all-in'),
+    ).length;
     if (opponents === 0) return null;
-    return JSON.stringify({ h: heroCards.map((h) => cardToInt(h.card!)), b: board.map((b) => cardToInt(b.card!)), o: opponents });
+    return JSON.stringify({
+      h: heroCards.map((h) => cardToInt(h.card!)),
+      b: board.map((b) => cardToInt(b.card!)),
+      o: opponents,
+    });
   }, [controlled, table]);
 
   useEffect(() => {
@@ -202,7 +250,11 @@ export default function Scanner() {
       variant: 'nlhe',
       hero: h,
       board: b,
-      villains: Array.from({ length: o }, (_, i) => ({ label: `Opponent ${i + 1}`, range: 'random', hand: null })),
+      villains: Array.from({ length: o }, (_, i) => ({
+        label: `Opponent ${i + 1}`,
+        range: 'random',
+        hand: null,
+      })),
       trials: 6000,
       seed: 7,
       mode: 'auto',
@@ -210,7 +262,15 @@ export default function Scanner() {
     }).then((r) => {
       if (!live) return;
       const p = r.equity.players[0]!;
-      setLiveEq({ key: eqKey, equity: p.equity, win: p.win, tie: p.tie, lose: p.lose, opponents: o, method: r.equity.method });
+      setLiveEq({
+        key: eqKey,
+        equity: p.equity,
+        win: p.win,
+        tie: p.tie,
+        lose: p.lose,
+        opponents: o,
+        method: r.equity.method,
+      });
     });
     return () => {
       live = false;
@@ -232,7 +292,9 @@ export default function Scanner() {
         const v = frames.map((f) => f.meanConfidence).filter((x): x is number => x !== null);
         return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
       })(),
-      recognizedCards: [...hand.board, ...hand.players.flatMap((p) => p.holeCards)].filter((c) => c.card).map((c) => formatCard(c.card!)),
+      recognizedCards: [...hand.board, ...hand.players.flatMap((p) => p.holeCards)]
+        .filter((c) => c.card)
+        .map((c) => formatCard(c.card!)),
       missing: hand.missing,
       observations: frames.length,
       hand,
@@ -251,10 +313,20 @@ export default function Scanner() {
         actions={
           phase === 'running' ? (
             <>
-              <Button variant={calibrating ? 'primary' : 'secondary'} size="md" icon={<Crosshair size={16} />} onClick={() => setCalibrating((c) => !c)}>
+              <Button
+                variant={calibrating ? 'primary' : 'secondary'}
+                size="md"
+                icon={<Crosshair size={16} />}
+                onClick={() => setCalibrating((c) => !c)}
+              >
                 {calibrating ? 'Done' : 'Calibrate'}
               </Button>
-              <Button variant="secondary" icon={<Save size={16} />} disabled={framesRef.current.length === 0} onClick={() => void save()}>
+              <Button
+                variant="secondary"
+                icon={<Save size={16} />}
+                disabled={framesRef.current.length === 0}
+                onClick={() => void save()}
+              >
                 Save
               </Button>
               <Button variant="danger" icon={<CameraOff size={16} />} onClick={stop}>
@@ -267,10 +339,29 @@ export default function Scanner() {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-3">
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-line bg-black sm:aspect-video">
-            <video ref={videoRef} playsInline muted className={cn('absolute inset-0 h-full w-full object-contain', phase !== 'running' && 'opacity-0')} aria-label="Camera preview" />
-            {phase === 'running' && settings.showOverlays && !calibrating && <DetectionOverlay result={result} showLabels={settings.showLabels} calibration={settings.calibration} />}
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              className={cn(
+                'absolute inset-0 h-full w-full object-contain',
+                phase !== 'running' && 'opacity-0',
+              )}
+              aria-label="Camera preview"
+            />
+            {phase === 'running' && settings.showOverlays && !calibrating && (
+              <DetectionOverlay
+                result={result}
+                showLabels={settings.showLabels}
+                calibration={settings.calibration}
+              />
+            )}
             {phase === 'running' && calibrating && (
-              <CalibrationEditor quad={draftQuad} onChange={(q) => setDraftQuad(q)} mediaSize={mediaSize} />
+              <CalibrationEditor
+                quad={draftQuad}
+                onChange={(q) => setDraftQuad(q)}
+                mediaSize={mediaSize}
+              />
             )}
             {phase === 'running' && !result?.screen.quad && !calibrating && (
               <div className="pointer-events-none absolute inset-0">
@@ -281,7 +372,10 @@ export default function Scanner() {
                   'bottom-[10%] right-[8%] border-b-2 border-r-2',
                   'bottom-[10%] left-[8%] border-b-2 border-l-2',
                 ].map((c) => (
-                  <span key={c} className={cn('absolute size-8 rounded-[3px] border-accent-2/70', c)} />
+                  <span
+                    key={c}
+                    className={cn('absolute size-8 rounded-[3px] border-accent-2/70', c)}
+                  />
                 ))}
                 <div className="absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full border border-line bg-bg/80 px-3 py-1.5 text-[12px] text-muted backdrop-blur">
                   Fit all four corner markers inside the frame
@@ -293,24 +387,50 @@ export default function Scanner() {
                 {phase === 'error' && error ? (
                   <div className="max-w-sm" role="alert">
                     <CameraOff className="mx-auto text-error" size={28} />
-                    <div className="mt-3 text-[15px] font-medium text-text">{CAMERA_ERROR_COPY[error.kind].title}</div>
-                    <p className="mt-1 text-[13px] text-muted">{CAMERA_ERROR_COPY[error.kind].body}</p>
+                    <div className="mt-3 text-[15px] font-medium text-text">
+                      {CAMERA_ERROR_COPY[error.kind].title}
+                    </div>
+                    <p className="mt-1 text-[13px] text-muted">
+                      {CAMERA_ERROR_COPY[error.kind].body}
+                    </p>
                     <Button className="mt-4" variant="primary" onClick={() => void start()}>
                       Try again
                     </Button>
                     <p className="mt-3 text-[12px] text-faint">
-                      No camera? <Link href="/analyzer?demo=1" className="text-muted underline underline-offset-2">Run the synthetic demo</Link> instead.
+                      No camera?{' '}
+                      <Link
+                        href="/analyzer?demo=1"
+                        className="text-muted underline underline-offset-2"
+                      >
+                        Run the synthetic demo
+                      </Link>{' '}
+                      instead.
                     </p>
                   </div>
                 ) : (
                   <div className="max-w-sm">
                     <Camera className="mx-auto text-accent-2" size={28} />
-                    <div className="mt-3 text-[15px] font-medium text-text">{phase === 'paused' ? 'Camera paused' : 'Camera is off'}</div>
+                    <div className="mt-3 text-[15px] font-medium text-text">
+                      {phase === 'paused' ? 'Camera paused' : 'Camera is off'}
+                    </div>
                     <p className="mt-1 text-[13px] text-muted">
-                      {phase === 'paused' ? 'The camera was released while the app was in the background.' : 'RiverVanta asks for camera access only when you start scanning.'}
+                      {phase === 'paused'
+                        ? 'The camera was released while the app was in the background.'
+                        : 'RiverVanta asks for camera access only when you start scanning.'}
                     </p>
-                    <Button className="mt-4" variant="primary" size="lg" icon={phase === 'paused' ? <Play size={17} /> : <Camera size={17} />} disabled={phase === 'starting'} onClick={() => void start()}>
-                      {phase === 'starting' ? 'Starting…' : phase === 'paused' ? 'Resume' : 'Start camera'}
+                    <Button
+                      className="mt-4"
+                      variant="primary"
+                      size="lg"
+                      icon={phase === 'paused' ? <Play size={17} /> : <Camera size={17} />}
+                      disabled={phase === 'starting'}
+                      onClick={() => void start()}
+                    >
+                      {phase === 'starting'
+                        ? 'Starting…'
+                        : phase === 'paused'
+                          ? 'Resume'
+                          : 'Start camera'}
                     </Button>
                   </div>
                 )}
@@ -320,12 +440,29 @@ export default function Scanner() {
 
           {calibrating && (
             <Panel className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-              <p className="text-[12.5px] text-muted">Drag the four handles onto the display's corner markers. Used only when markers are not detected automatically.</p>
+              <p className="text-[12.5px] text-muted">
+                Drag the four handles onto the display's corner markers. Used only when markers are
+                not detected automatically.
+              </p>
               <div className="flex gap-2">
-                <Button size="sm" variant="ghost" onClick={() => { settings.set({ calibration: null }); setDraftQuad(DEFAULT_QUAD); }}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    settings.set({ calibration: null });
+                    setDraftQuad(DEFAULT_QUAD);
+                  }}
+                >
                   Clear
                 </Button>
-                <Button size="sm" variant="primary" onClick={() => { settings.set({ calibration: draftQuad }); setCalibrating(false); }}>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  onClick={() => {
+                    settings.set({ calibration: draftQuad });
+                    setCalibrating(false);
+                  }}
+                >
                   Save calibration
                 </Button>
               </div>
@@ -333,18 +470,51 @@ export default function Scanner() {
           )}
 
           <Panel className="grid grid-cols-3 gap-4 px-4 py-3 sm:grid-cols-6">
-            <Metric label="Analysis" value={stats.processedFps != null ? stats.processedFps.toFixed(1) : '—'} unit="fps" hint={`target ${preset.targetFps}`} />
+            <Metric
+              label="Analysis"
+              value={stats.processedFps != null ? stats.processedFps.toFixed(1) : '—'}
+              unit="fps"
+              hint={`target ${preset.targetFps}`}
+            />
             <Metric label="Latency" value={ms(stats.latencyMs)} hint="grab → result" />
-            <Metric label="Dropped" value={stats.dropped} hint="busy skips" tone={stats.dropped > 0 ? 'warning' : 'default'} />
-            <Metric label="Tracking" value={snapshot ? pct(snapshot.stability, 0) : '—'} hint={`${snapshot?.framesObserved ?? 0} frames`} />
-            <Metric label="Camera" value={stats.cameraResolution ? `${stats.cameraResolution.width}×${stats.cameraResolution.height}` : '—'} hint={stats.frameRate ? `${Math.round(stats.frameRate)} fps` : undefined} />
-            <Metric label="Screen" value={result ? result.screen.status : '—'} hint={result?.screen.controlledScene ? `session ${result.screen.sessionCode}` : 'unverified'} tone={result?.screen.controlledScene ? 'success' : 'default'} />
+            <Metric
+              label="Dropped"
+              value={stats.dropped}
+              hint="busy skips"
+              tone={stats.dropped > 0 ? 'warning' : 'default'}
+            />
+            <Metric
+              label="Tracking"
+              value={snapshot ? pct(snapshot.stability, 0) : '—'}
+              hint={`${snapshot?.framesObserved ?? 0} frames`}
+            />
+            <Metric
+              label="Camera"
+              value={
+                stats.cameraResolution
+                  ? `${stats.cameraResolution.width}×${stats.cameraResolution.height}`
+                  : '—'
+              }
+              hint={stats.frameRate ? `${Math.round(stats.frameRate)} fps` : undefined}
+            />
+            <Metric
+              label="Screen"
+              value={result ? result.screen.status : '—'}
+              hint={
+                result?.screen.controlledScene
+                  ? `session ${result.screen.sessionCode}`
+                  : 'unverified'
+              }
+              tone={result?.screen.controlledScene ? 'success' : 'default'}
+            />
           </Panel>
 
           {phase === 'running' && cameras.length > 1 && (
             <div className="flex items-center gap-2">
               <SwitchCamera size={15} className="text-muted" />
-              <label htmlFor="cam" className="sr-only">Camera</label>
+              <label htmlFor="cam" className="sr-only">
+                Camera
+              </label>
               <select
                 id="cam"
                 className="h-10 min-w-0 flex-1 rounded-lg border border-line bg-bg-2 px-3 text-[13px] text-text"
@@ -355,7 +525,9 @@ export default function Scanner() {
                   void start(id);
                 }}
               >
-                <option value="">Default ({settings.facingMode === 'environment' ? 'rear' : 'front'})</option>
+                <option value="">
+                  Default ({settings.facingMode === 'environment' ? 'rear' : 'front'})
+                </option>
                 {cameras.map((c, i) => (
                   <option key={c.deviceId} value={c.deviceId}>
                     {c.label || `Camera ${i + 1}`}
@@ -371,55 +543,103 @@ export default function Scanner() {
 
         <div className="space-y-4">
           <Panel>
-            <PanelHeader title="Observation" meta={result ? <StatusBadge status={result.status} /> : <span>waiting</span>} />
+            <PanelHeader
+              title="Observation"
+              meta={result ? <StatusBadge status={result.status} /> : <span>waiting</span>}
+            />
             <div className="space-y-4 px-4 py-4">
               {table ? (
                 <TableSummary table={table} />
               ) : (
                 <p className="text-[13px] text-muted">
-                  {phase === 'running' ? 'Searching for a calibrated display…' : 'Start the camera to begin. Stable values appear after several consistent frames.'}
+                  {phase === 'running'
+                    ? 'Searching for a calibrated display…'
+                    : 'Start the camera to begin. Stable values appear after several consistent frames.'}
                 </p>
               )}
               {result && result.cards.length > 0 && !table && (
-                <p className="text-[12px] text-muted">{result.cards.length} card-shaped regions seen without a calibrated display; positions are unknown.</p>
+                <p className="text-[12px] text-muted">
+                  {result.cards.length} card-shaped regions seen without a calibrated display;
+                  positions are unknown.
+                </p>
               )}
-              <IssueList issues={[...(snapshot?.issues ?? []), ...(result?.issues.filter((i) => i.severity === 'info') ?? [])].slice(0, 6)} />
+              <IssueList
+                issues={[
+                  ...(snapshot?.issues ?? []),
+                  ...(result?.issues.filter((i) => i.severity === 'info') ?? []),
+                ].slice(0, 6)}
+              />
               {result && result.quality.flags.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {result.quality.flags.map((f) => (
-                    <Badge key={f} tone="warning">{f}</Badge>
+                    <Badge key={f} tone="warning">
+                      {f}
+                    </Badge>
                   ))}
                 </div>
               )}
               {saved && (
                 <p className="text-[12.5px] text-success">
-                  Saved. <Link href={`/history?id=${encodeURIComponent(saved)}`} className="underline underline-offset-2">Open in history</Link>
+                  Saved.{' '}
+                  <Link
+                    href={`/history?id=${encodeURIComponent(saved)}`}
+                    className="underline underline-offset-2"
+                  >
+                    Open in history
+                  </Link>
                 </p>
               )}
             </div>
           </Panel>
 
           <Panel>
-            <PanelHeader title="Live analysis" meta={controlled ? <Badge tone="accent">Controlled simulator</Badge> : <Badge>Disabled</Badge>} />
+            <PanelHeader
+              title="Live analysis"
+              meta={
+                controlled ? (
+                  <Badge tone="accent">Controlled simulator</Badge>
+                ) : (
+                  <Badge>Disabled</Badge>
+                )
+              }
+            />
             <div className="px-4 py-4">
               {controlled ? (
                 liveEq && liveEq.key === eqKey ? (
                   <div>
-                    <SectionLabel>Hero equity vs {liveEq.opponents} random hand{liveEq.opponents > 1 ? 's' : ''}</SectionLabel>
-                    <div className="mt-2 font-mono text-3xl tabular-nums text-text">{pct(liveEq.equity)}</div>
-                    <EquityBar className="mt-3" win={liveEq.win} tie={liveEq.tie} lose={liveEq.lose} />
+                    <SectionLabel>
+                      Hero equity vs {liveEq.opponents} random hand{liveEq.opponents > 1 ? 's' : ''}
+                    </SectionLabel>
+                    <div className="mt-2 font-mono text-3xl tabular-nums text-text">
+                      {pct(liveEq.equity)}
+                    </div>
+                    <EquityBar
+                      className="mt-3"
+                      win={liveEq.win}
+                      tie={liveEq.tie}
+                      lose={liveEq.lose}
+                    />
                     <p className="mt-3 text-[12px] leading-relaxed text-muted">
-                      Showdown equity only ({liveEq.method}); it is not a recommended action. Compare decisions and ranges in the <Link href="/lab" className="text-text underline underline-offset-2">Simulation Lab</Link>.
+                      Showdown equity only ({liveEq.method}); it is not a recommended action.
+                      Compare decisions and ranges in the{' '}
+                      <Link href="/lab" className="text-text underline underline-offset-2">
+                        Simulation Lab
+                      </Link>
+                      .
                     </p>
                   </div>
                 ) : (
-                  <p className="text-[13px] text-muted">Waiting for stable hero cards and a valid board…</p>
+                  <p className="text-[13px] text-muted">
+                    Waiting for stable hero cards and a valid board…
+                  </p>
                 )
               ) : (
                 <div className="flex gap-2.5 text-[12.5px] leading-relaxed text-muted">
                   <Info size={15} className="mt-0.5 shrink-0 text-accent-2" />
                   <p>
-                    Live analysis is available only when the RiverVanta controlled-simulator signature is decoded. Other footage is supported for recognition diagnostics and retrospective review.
+                    Live analysis is available only when the RiverVanta controlled-simulator
+                    signature is decoded. Other footage is supported for recognition diagnostics and
+                    retrospective review.
                   </p>
                 </div>
               )}
@@ -428,8 +648,13 @@ export default function Scanner() {
 
           <Panel className="px-4 py-3">
             <div className="flex items-center gap-2 text-[12px] text-muted">
-              <StatusDot tone={phase === 'running' ? 'active' : 'idle'} pulse={phase === 'running'} />
-              {phase === 'running' ? `Analysing with ${stats.classifier === 'onnx' ? 'learned CNN' : 'classical CV'} · ${preset.label}` : 'Idle'}
+              <StatusDot
+                tone={phase === 'running' ? 'active' : 'idle'}
+                pulse={phase === 'running'}
+              />
+              {phase === 'running'
+                ? `Analysing with ${stats.classifier === 'onnx' ? 'learned CNN' : 'classical CV'} · ${preset.label}`
+                : 'Idle'}
             </div>
           </Panel>
         </div>

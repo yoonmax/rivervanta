@@ -95,7 +95,8 @@ describe('Monte Carlo equity', () => {
       { label: '22', kind: 'hand' as const, cards: ints('2d 2s') },
     ];
     const exact = calculateEquity({ players, mode: 'exact' }).players[0]!.equity;
-    const mc = calculateEquity({ players, mode: 'monte-carlo', trials: 60_000, seed: 7 }).players[0]!;
+    const mc = calculateEquity({ players, mode: 'monte-carlo', trials: 60_000, seed: 7 })
+      .players[0]!;
     expect(Math.abs(mc.equity - exact)).toBeLessThan(4 * mc.standardError);
   });
 

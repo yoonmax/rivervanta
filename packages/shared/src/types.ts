@@ -20,8 +20,10 @@ export const HOLE_CARD_COUNT: Record<Exclude<PokerVariant, 'unknown'>, number> =
 
 export type BettingStreet = 'preflop' | 'flop' | 'turn' | 'river' | 'showdown' | 'unknown';
 
-export const BOARD_COUNT_BY_STREET: Record<Exclude<BettingStreet, 'unknown' | 'showdown'>, number> =
-  { preflop: 0, flop: 3, turn: 4, river: 5 };
+export const BOARD_COUNT_BY_STREET: Record<
+  Exclude<BettingStreet, 'unknown' | 'showdown'>,
+  number
+> = { preflop: 0, flop: 3, turn: 4, river: 5 };
 
 /**
  * Where a piece of information came from. RiverVanta never silently mixes these:
@@ -76,14 +78,11 @@ export interface Size {
  *  `board:0..4`, `hero:0..n`, `seat:<seat>:<index>`, or `free:<n>` when the card
  *  could not be associated with a known layout slot.
  */
-export type SlotId = `board:${number}` | `hero:${number}` | `seat:${number}:${number}` | `free:${number}`;
+export type SlotId =
+  `board:${number}` | `hero:${number}` | `seat:${number}:${number}` | `free:${number}`;
 
 export type CardObservationStatus =
-  | 'identified'
-  | 'unidentified'
-  | 'face-down'
-  | 'occluded'
-  | 'not-visible';
+  'identified' | 'unidentified' | 'face-down' | 'occluded' | 'not-visible';
 
 export interface CardAlternative {
   readonly card: Card;
@@ -246,13 +245,7 @@ export interface FrameObservation {
 /* ------------------------------------------------------------------ */
 
 export type ActionType =
-  | 'post-small-blind'
-  | 'post-big-blind'
-  | 'fold'
-  | 'check'
-  | 'call'
-  | 'bet'
-  | 'raise';
+  'post-small-blind' | 'post-big-blind' | 'fold' | 'check' | 'call' | 'bet' | 'raise';
 
 export interface HandAction {
   readonly seat: number;

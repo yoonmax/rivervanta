@@ -65,10 +65,19 @@ describe('pot odds and EV', () => {
     expect(callEV(150, 50, requiredEquity)).toBeCloseTo(0, 10);
   });
   it('a pure bluff breaks even at the break-even fold frequency', () => {
-    expect(aggressiveEV({ pot: 100, toCall: 0, amount: 50, foldEquity: 50 / 150, equityWhenCalled: 0 })).toBeCloseTo(0, 10);
+    expect(
+      aggressiveEV({ pot: 100, toCall: 0, amount: 50, foldEquity: 50 / 150, equityWhenCalled: 0 }),
+    ).toBeCloseTo(0, 10);
   });
   it('decision comparison reports assumptions and a best option', () => {
-    const cmp = compareDecisions({ pot: 100, toCall: 50, heroStack: 500, equity: 0.4, sizes: [150], foldEquity: 0.3 });
+    const cmp = compareDecisions({
+      pot: 100,
+      toCall: 50,
+      heroStack: 500,
+      equity: 0.4,
+      sizes: [150],
+      foldEquity: 0.3,
+    });
     expect(cmp.options.map((o) => o.id)).toEqual(['fold', 'call', 'aggr-150']);
     expect(cmp.options[1]!.ev).toBeCloseTo(0.4 * 150 - 50, 10);
     expect(cmp.assumptions.length).toBeGreaterThan(2);

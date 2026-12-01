@@ -8,3 +8,4 @@ export * from './pipeline/pipeline';
 export * from './synthetic';
 export * from './spec';
 export * from './benchmark';
+export * from './pipeline/onnx';

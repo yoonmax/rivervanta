@@ -31,8 +31,18 @@ async function accuracy(frame: RgbaImage, truth: Map<string, { rank: string; sui
 
 describe('geometry', () => {
   it('homography maps the four correspondences exactly', () => {
-    const src = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 5 }, { x: 0, y: 5 }];
-    const dst = [{ x: 3, y: 2 }, { x: 40, y: 6 }, { x: 37, y: 30 }, { x: 1, y: 25 }];
+    const src = [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 10, y: 5 },
+      { x: 0, y: 5 },
+    ];
+    const dst = [
+      { x: 3, y: 2 },
+      { x: 40, y: 6 },
+      { x: 37, y: 30 },
+      { x: 1, y: 25 },
+    ];
     const H = computeHomography(src, dst)!;
     src.forEach((p, i) => {
       const q = applyHomography(H, p);
@@ -41,7 +51,8 @@ describe('geometry', () => {
     });
   });
   it('session signature round-trips and rejects corrupted bits', () => {
-    for (const code of [0, 1, 517, 1023]) expect(decodeSessionBits(encodeSessionCode(code))).toBe(code);
+    for (const code of [0, 1, 517, 1023])
+      expect(decodeSessionBits(encodeSessionCode(code))).toBe(code);
     const bits = encodeSessionCode(517);
     bits[5] = bits[5] ? 0 : 1;
     expect(decodeSessionBits(bits)).toBeNull();
@@ -81,7 +92,13 @@ describe('controlled-scene recognition (synthetic fixtures)', () => {
     let total = 0;
     for (const seed of [11, 12, 13]) {
       const { scene, truth } = randomScene(seed);
-      const frame = simulateCapture(renderScene(scene), { width: 1280, height: 720, perspective: 0.02, seed, ...opts });
+      const frame = simulateCapture(renderScene(scene), {
+        width: 1280,
+        height: 720,
+        perspective: 0.02,
+        seed,
+        ...opts,
+      });
       const r = await accuracy(frame, truth);
       expect(r.res.screen.status).toBe('detected');
       correct += r.correct;
@@ -99,7 +116,12 @@ describe('controlled-scene recognition (synthetic fixtures)', () => {
     const frame = simulateCapture(display, {
       width: 1200,
       height: 675,
-      quad: [{ x: 0, y: 0 }, { x: 1200, y: 0 }, { x: 1200, y: 675 }, { x: 0, y: 675 }],
+      quad: [
+        { x: 0, y: 0 },
+        { x: 1200, y: 0 },
+        { x: 1200, y: 675 },
+        { x: 0, y: 675 },
+      ],
       occlusions: [{ x: 476, y: 270, w: 180, h: 104 }],
     });
     const { res, wrong } = await accuracy(frame, truth);
@@ -107,26 +129,42 @@ describe('controlled-scene recognition (synthetic fixtures)', () => {
     const b1 = res.table!.board[1]!;
     expect(b1.card).toBeNull();
     expect(res.table!.street.value).not.toBe('river');
-    expect(res.issues.some((i) => i.code === 'invalid-board-count' || i.code === 'inconsistent-observation')).toBe(true);
+    expect(
+      res.issues.some(
+        (i) => i.code === 'invalid-board-count' || i.code === 'inconsistent-observation',
+      ),
+    ).toBe(true);
   });
 
   it('flags heavy blur in frame quality', async () => {
     const { scene } = randomScene(31);
-    const frame = simulateCapture(renderScene(scene), { width: 960, height: 540, seed: 2, blur: 4 });
+    const frame = simulateCapture(renderScene(scene), {
+      width: 960,
+      height: 540,
+      seed: 2,
+      blur: 4,
+    });
     const res = await recognizeFrame(frame, { frameId: 1, timestamp: 0, source: 'synthetic' });
     expect(res.quality.flags).toContain('blurry');
   });
 
   it('returns no-scene for frames without the controlled display', async () => {
     const { scene } = randomScene(41);
-    const res = await recognizeFrame(renderScene({ ...scene, markers: false }), { frameId: 1, timestamp: 0, source: 'image' });
+    const res = await recognizeFrame(renderScene({ ...scene, markers: false }), {
+      frameId: 1,
+      timestamp: 0,
+      source: 'image',
+    });
     expect(res.status).toBe('no-scene');
     expect(res.table).toBeNull();
     expect(res.cards.every((c) => c.slot.startsWith('free:'))).toBe(true);
   });
 
   it('returns unsupported for tiny inputs and handles blank frames', async () => {
-    expect((await recognizeFrame(createRgba(32, 32), { frameId: 1, timestamp: 0, source: 'image' })).status).toBe('unsupported');
+    expect(
+      (await recognizeFrame(createRgba(32, 32), { frameId: 1, timestamp: 0, source: 'image' }))
+        .status,
+    ).toBe('unsupported');
     const blank = createRgba(640, 360);
     const res = await recognizeFrame(blank, { frameId: 2, timestamp: 0, source: 'image' });
     expect(res.status).toBe('no-scene');
@@ -137,7 +175,10 @@ describe('controlled-scene recognition (synthetic fixtures)', () => {
 describe('numerical OCR', () => {
   it.each(['0', '7', '42.5', '187.25', '1096', '3.75'])('reads %s', (text) => {
     const img = rasterize(
-      [{ t: 'rect', x: 0, y: 0, w: 400, h: 60, r: 0, fill: '#151C29' }, ...numberPrimitives(text, 200, 30, 26, '#E8EEFA')],
+      [
+        { t: 'rect', x: 0, y: 0, w: 400, h: 60, r: 0, fill: '#151C29' },
+        ...numberPrimitives(text, 200, 30, 26, '#E8EEFA'),
+      ],
       400,
       60,
     );
@@ -150,7 +191,11 @@ describe('numerical OCR', () => {
 describe('card identity sanity', () => {
   it('labels alternatives for every identified card', async () => {
     const { scene } = randomScene(51);
-    const res = await recognizeFrame(renderScene(scene), { frameId: 1, timestamp: 0, source: 'synthetic' });
+    const res = await recognizeFrame(renderScene(scene), {
+      frameId: 1,
+      timestamp: 0,
+      source: 'synthetic',
+    });
     for (const c of res.cards) {
       expect(c.alternatives?.length).toBe(3);
       if (c.card) expect(cardToCode(c.alternatives![0]!.card)).toBe(cardToCode(c.card));

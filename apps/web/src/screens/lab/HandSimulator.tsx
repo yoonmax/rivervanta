@@ -56,10 +56,15 @@ export function HandSimulator({ onAnalyse }: { readonly onAnalyse: (p: LabPreset
 
   const heroEquity = useMemo(() => {
     if (!state || state.players[0]!.status === 'folded' || state.isComplete) return null;
-    const opp = state.players.filter((p) => p.seat !== 0 && (p.status === 'active' || p.status === 'all-in')).length;
+    const opp = state.players.filter(
+      (p) => p.seat !== 0 && (p.status === 'active' || p.status === 'all-in'),
+    ).length;
     if (!opp) return null;
     const r = calculateEquity({
-      players: [{ label: 'Hero', kind: 'hand', cards: state.holeInts[0]! }, ...Array.from({ length: opp }, (_, i) => ({ label: `o${i}`, kind: 'random' as const }))],
+      players: [
+        { label: 'Hero', kind: 'hand', cards: state.holeInts[0]! },
+        ...Array.from({ length: opp }, (_, i) => ({ label: `o${i}`, kind: 'random' as const })),
+      ],
       board: state.boardInts,
       mode: 'monte-carlo',
       trials: 4000,
@@ -108,8 +113,16 @@ export function HandSimulator({ onAnalyse }: { readonly onAnalyse: (p: LabPreset
             <div className="grid h-full place-items-center p-6 text-center">
               <div>
                 <Bot className="mx-auto text-accent-2" size={26} />
-                <p className="mt-2 max-w-sm text-[13px] text-muted">Play No-Limit Hold'em hands against transparent heuristic opponents. Deterministic for a given seed.</p>
-                <Button className="mt-4" variant="primary" icon={<Play size={16} />} onClick={() => deal()}>
+                <p className="mt-2 max-w-sm text-[13px] text-muted">
+                  Play No-Limit Hold'em hands against transparent heuristic opponents. Deterministic
+                  for a given seed.
+                </p>
+                <Button
+                  className="mt-4"
+                  variant="primary"
+                  icon={<Play size={16} />}
+                  onClick={() => deal()}
+                >
                   Deal hand
                 </Button>
               </div>
@@ -136,34 +149,75 @@ export function HandSimulator({ onAnalyse }: { readonly onAnalyse: (p: LabPreset
                     </Button>
                   )}
                   {legal.canBetOrRaise && (
-                    <Button variant="primary" onClick={() => act(legal.isBet ? { type: 'bet', to: raiseTo } : { type: 'raise', to: raiseTo })}>
+                    <Button
+                      variant="primary"
+                      onClick={() =>
+                        act(
+                          legal.isBet
+                            ? { type: 'bet', to: raiseTo }
+                            : { type: 'raise', to: raiseTo },
+                        )
+                      }
+                    >
                       {legal.isBet ? 'Bet' : 'Raise to'} {chips(raiseTo)}
                     </Button>
                   )}
                 </div>
                 {legal.canBetOrRaise && legal.maxTo > legal.minTo && (
-                  <Slider id="raise" label={legal.isBet ? 'Bet size' : 'Raise to'} value={raiseTo} min={legal.minTo} max={legal.maxTo} step={1} onValueChange={setRaiseTo} format={chips} />
+                  <Slider
+                    id="raise"
+                    label={legal.isBet ? 'Bet size' : 'Raise to'}
+                    value={raiseTo}
+                    min={legal.minTo}
+                    max={legal.maxTo}
+                    step={1}
+                    onValueChange={setRaiseTo}
+                    format={chips}
+                  />
                 )}
               </div>
             ) : state.isComplete ? (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="text-[13px] text-text">
-                  {state.winners.map((w) => `${NAMES[w.seat]} wins ${chips(w.amount)}${w.handLabel ? ` — ${w.handLabel}` : ''}`).join(' · ')}
+                  {state.winners
+                    .map(
+                      (w) =>
+                        `${NAMES[w.seat]} wins ${chips(w.amount)}${w.handLabel ? ` — ${w.handLabel}` : ''}`,
+                    )
+                    .join(' · ')}
                 </div>
                 <div className="flex gap-2">
-                  <Button size="sm" variant="secondary" icon={<Save size={14} />} disabled={saved} onClick={() => void save()}>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    icon={<Save size={14} />}
+                    disabled={saved}
+                    onClick={() => void save()}
+                  >
                     {saved ? 'Saved' : 'Save'}
                   </Button>
-                  <Button size="sm" variant="primary" icon={<SkipForward size={14} />} onClick={next}>
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    icon={<SkipForward size={14} />}
+                    onClick={next}
+                  >
                     Next hand
                   </Button>
                 </div>
               </div>
             ) : (
-              <p className="text-[13px] text-muted">Hero has folded — finish the hand to see the result.</p>
+              <p className="text-[13px] text-muted">
+                Hero has folded — finish the hand to see the result.
+              </p>
             )}
             {state && !state.isComplete && state.players[0]!.status === 'folded' && (
-              <Button size="sm" className="mt-2" variant="secondary" onClick={() => setState(advanceBots(state, null))}>
+              <Button
+                size="sm"
+                className="mt-2"
+                variant="secondary"
+                onClick={() => setState(advanceBots(state, null))}
+              >
                 Run to completion
               </Button>
             )}
@@ -177,12 +231,17 @@ export function HandSimulator({ onAnalyse }: { readonly onAnalyse: (p: LabPreset
           <div className="space-y-3 px-4 py-4">
             {heroEquity ? (
               <>
-                <SectionLabel>Equity vs {heroEquity.opp} random hand{heroEquity.opp > 1 ? 's' : ''}</SectionLabel>
-                <div className="font-mono text-3xl tabular-nums text-text">{pct(heroEquity.equity)}</div>
+                <SectionLabel>
+                  Equity vs {heroEquity.opp} random hand{heroEquity.opp > 1 ? 's' : ''}
+                </SectionLabel>
+                <div className="font-mono text-3xl tabular-nums text-text">
+                  {pct(heroEquity.equity)}
+                </div>
                 <EquityBar win={heroEquity.win} tie={heroEquity.tie} lose={heroEquity.lose} />
                 {legal && heroTurn && legal.callAmount > 0 && (
                   <p className="text-[12px] text-muted">
-                    Pot odds require {pct(potOdds(state!.pot, legal.callAmount).requiredEquity)} equity to call {chips(legal.callAmount)} into {chips(state!.pot)}.
+                    Pot odds require {pct(potOdds(state!.pot, legal.callAmount).requiredEquity)}{' '}
+                    equity to call {chips(legal.callAmount)} into {chips(state!.pot)}.
                   </p>
                 )}
                 {state && (
@@ -204,18 +263,28 @@ export function HandSimulator({ onAnalyse }: { readonly onAnalyse: (p: LabPreset
                 )}
               </>
             ) : (
-              <p className="text-[13px] text-muted">{state ? 'No live decision for hero.' : 'Deal a hand to begin.'}</p>
+              <p className="text-[13px] text-muted">
+                {state ? 'No live decision for hero.' : 'Deal a hand to begin.'}
+              </p>
             )}
-            <p className="text-[11.5px] leading-relaxed text-faint">Equity against random hands ignores how opponents actually play. Opponents use a simple, exploitable heuristic (equity vs pot odds) and are not a model of optimal play.</p>
+            <p className="text-[11.5px] leading-relaxed text-faint">
+              Equity against random hands ignores how opponents actually play. Opponents use a
+              simple, exploitable heuristic (equity vs pot odds) and are not a model of optimal
+              play.
+            </p>
           </div>
         </Panel>
         <Panel>
-          <PanelHeader title="Action log" meta={state ? `hand ${state.handNumber} · seed ${state.seed}` : undefined} />
+          <PanelHeader
+            title="Action log"
+            meta={state ? `hand ${state.handNumber} · seed ${state.seed}` : undefined}
+          />
           <ol className="max-h-72 space-y-1 overflow-y-auto px-4 py-3 font-mono text-[11.5px]">
             {state?.actions.map((a, i) => (
               <li key={i} className="flex justify-between gap-2 text-muted">
                 <span>
-                  <span className="text-faint">{a.street.slice(0, 4)}</span> {NAMES[a.seat]} {a.type}
+                  <span className="text-faint">{a.street.slice(0, 4)}</span> {NAMES[a.seat]}{' '}
+                  {a.type}
                   {a.allIn ? ' (all-in)' : ''}
                 </span>
                 {a.amount > 0 && <span className="text-text">{chips(a.amount)}</span>}
@@ -226,15 +295,41 @@ export function HandSimulator({ onAnalyse }: { readonly onAnalyse: (p: LabPreset
         <Panel>
           <PanelHeader title="Table setup" />
           <div className="px-4 py-3">
-            <Slider id="players" label="Players" value={players} min={2} max={6} step={1} onValueChange={setPlayers} />
+            <Slider
+              id="players"
+              label="Players"
+              value={players}
+              min={2}
+              max={6}
+              step={1}
+              onValueChange={setPlayers}
+            />
             <div className="mt-2 flex items-center gap-2">
-              <label htmlFor="seed" className="text-[13px] text-muted">Seed</label>
-              <input id="seed" type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) || 0)} className="h-10 w-28 rounded-lg border border-line bg-bg px-3 font-mono text-[13px] text-text" />
-              <Button size="sm" variant="secondary" onClick={() => { setHandNo(1); setStacks(Array(6).fill(200)); deal(1, Array(6).fill(200)); }}>
+              <label htmlFor="seed" className="text-[13px] text-muted">
+                Seed
+              </label>
+              <input
+                id="seed"
+                type="number"
+                value={seed}
+                onChange={(e) => setSeed(Number(e.target.value) || 0)}
+                className="h-10 w-28 rounded-lg border border-line bg-bg px-3 font-mono text-[13px] text-text"
+              />
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setHandNo(1);
+                  setStacks(Array(6).fill(200));
+                  deal(1, Array(6).fill(200));
+                }}
+              >
                 Restart
               </Button>
             </div>
-            <p className="mt-2 text-[11.5px] text-faint">Blinds 1/2 virtual chips, 100 big-blind stacks.</p>
+            <p className="mt-2 text-[11.5px] text-faint">
+              Blinds 1/2 virtual chips, 100 big-blind stacks.
+            </p>
           </div>
         </Panel>
       </div>

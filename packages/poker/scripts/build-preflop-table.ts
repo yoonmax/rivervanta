@@ -34,7 +34,11 @@ for (let i = 0; i < 13; i++) {
       seed: 1000 + i * 13 + j,
     });
     const p = res.players[0]!;
-    hands.push({ cls, equity: Math.round(p.equity * 10000) / 10000, se: Math.round(p.standardError * 10000) / 10000 });
+    hands.push({
+      cls,
+      equity: Math.round(p.equity * 10000) / 10000,
+      se: Math.round(p.standardError * 10000) / 10000,
+    });
   }
 }
 

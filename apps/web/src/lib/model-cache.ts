@@ -17,7 +17,12 @@ export interface ModelMeta {
   readonly name: string;
   readonly version: string;
   readonly classes: readonly string[];
-  readonly input: { readonly width: number; readonly height: number; readonly mean: readonly number[]; readonly std: readonly number[] };
+  readonly input: {
+    readonly width: number;
+    readonly height: number;
+    readonly mean: readonly number[];
+    readonly std: readonly number[];
+  };
   readonly training: Record<string, unknown>;
   readonly status: 'trained-synthetic' | 'untrained';
   readonly license: string;
@@ -64,12 +69,16 @@ export async function remoteSizes(): Promise<Record<keyof typeof MODEL_ASSETS, n
   return Object.fromEntries(entries) as Record<keyof typeof MODEL_ASSETS, number | null>;
 }
 
-export async function downloadModelAssets(onProgress?: (loaded: number, total: number | null) => void): Promise<void> {
+export async function downloadModelAssets(
+  onProgress?: (loaded: number, total: number | null) => void,
+): Promise<void> {
   if (!cacheAvailable()) throw new Error('Cache Storage is not available in this browser.');
   const cache = await caches.open(MODEL_CACHE);
   let loaded = 0;
   const sizes = await remoteSizes();
-  const total = Object.values(sizes).every((s) => s !== null) ? Object.values(sizes).reduce<number>((a, b) => a + (b ?? 0), 0) : null;
+  const total = Object.values(sizes).every((s) => s !== null)
+    ? Object.values(sizes).reduce<number>((a, b) => a + (b ?? 0), 0)
+    : null;
   for (const url of Object.values(MODEL_ASSETS)) {
     const res = await fetch(url, { cache: 'no-cache' });
     if (!res.ok || !res.body) throw new Error(`Download failed for ${url} (${res.status})`);
@@ -82,8 +91,15 @@ export async function downloadModelAssets(onProgress?: (loaded: number, total: n
       loaded += value.byteLength;
       onProgress?.(loaded, total);
     }
-    const blob = new Blob(chunks as BlobPart[], { type: res.headers.get('content-type') ?? 'application/octet-stream' });
-    await cache.put(url, new Response(blob, { headers: { 'content-type': blob.type, 'content-length': String(blob.size) } }));
+    const blob = new Blob(chunks as BlobPart[], {
+      type: res.headers.get('content-type') ?? 'application/octet-stream',
+    });
+    await cache.put(
+      url,
+      new Response(blob, {
+        headers: { 'content-type': blob.type, 'content-length': String(blob.size) },
+      }),
+    );
   }
 }
 
@@ -103,7 +119,10 @@ export async function cachedModelBytes(): Promise<number> {
   let total = 0;
   for (const url of Object.values(MODEL_ASSETS)) {
     const hit = await cache.match(url);
-    if (hit) total += Number(hit.headers.get('content-length') ?? 0) || (await hit.clone().arrayBuffer()).byteLength;
+    if (hit)
+      total +=
+        Number(hit.headers.get('content-length') ?? 0) ||
+        (await hit.clone().arrayBuffer()).byteLength;
   }
   return total;
 }

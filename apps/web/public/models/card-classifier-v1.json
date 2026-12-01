@@ -1,0 +1,217 @@
+{
+  "name": "rivervanta-cardnet",
+  "version": "1.0.0",
+  "status": "trained-synthetic",
+  "classes": [
+    "2s",
+    "2h",
+    "2d",
+    "2c",
+    "3s",
+    "3h",
+    "3d",
+    "3c",
+    "4s",
+    "4h",
+    "4d",
+    "4c",
+    "5s",
+    "5h",
+    "5d",
+    "5c",
+    "6s",
+    "6h",
+    "6d",
+    "6c",
+    "7s",
+    "7h",
+    "7d",
+    "7c",
+    "8s",
+    "8h",
+    "8d",
+    "8c",
+    "9s",
+    "9h",
+    "9d",
+    "9c",
+    "Ts",
+    "Th",
+    "Td",
+    "Tc",
+    "Js",
+    "Jh",
+    "Jd",
+    "Jc",
+    "Qs",
+    "Qh",
+    "Qd",
+    "Qc",
+    "Ks",
+    "Kh",
+    "Kd",
+    "Kc",
+    "As",
+    "Ah",
+    "Ad",
+    "Ac"
+  ],
+  "input": {
+    "name": "input",
+    "layout": "NCHW",
+    "width": 48,
+    "height": 64,
+    "mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "std": [
+      0.25,
+      0.25,
+      0.25
+    ]
+  },
+  "output": {
+    "name": "logits",
+    "activation": "softmax"
+  },
+  "sizeBytes": 788358,
+  "sha256": "e706c5cf214810c305bd31fee90cc0c7e98d994b060816034bd9392a1e0af328",
+  "training": {
+    "parameters": 196444,
+    "epochs": 10,
+    "trainSamples": 19852,
+    "bestValAccuracy": 0.9988514548238897,
+    "trainSeconds": 411.6,
+    "hardware": {
+      "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+      "processor": "arm",
+      "torch": "2.15.0",
+      "threads": 10,
+      "device": "cpu"
+    },
+    "data": "RiverVanta synthetic card crops (original design), group-aware splits"
+  },
+  "evaluation": {
+    "synthetic_test": {
+      "samples": 2496,
+      "top1": 0.9995993589743589,
+      "rank_accuracy": 0.9995993589743589,
+      "suit_accuracy": 1.0,
+      "ece": 0.04602936960947819,
+      "threshold": 0.5,
+      "coverage_at_threshold": 0.9955929487179487,
+      "accuracy_when_accepted": 1.0,
+      "top_confusions": {
+        "8s\u21926s": 1
+      }
+    },
+    "typescript_pipeline_crops": {
+      "samples": 830,
+      "top1": 0.9951807228915662,
+      "rank_accuracy": 0.9951807228915662,
+      "suit_accuracy": 1.0,
+      "ece": 0.04055256265473653,
+      "threshold": 0.5,
+      "coverage_at_threshold": 0.9963855421686747,
+      "accuracy_when_accepted": 0.9975816203143894,
+      "top_confusions": {
+        "Th\u21928h": 2,
+        "8c\u21924c": 1,
+        "9c\u21927c": 1
+      },
+      "by_condition": {
+        "angle": {
+          "samples": 81,
+          "top1": 1.0,
+          "rank_accuracy": 1.0,
+          "suit_accuracy": 1.0,
+          "ece": 0.03362143039703369,
+          "threshold": 0.5,
+          "coverage_at_threshold": 1.0,
+          "accuracy_when_accepted": 1.0,
+          "top_confusions": {}
+        },
+        "blur": {
+          "samples": 129,
+          "top1": 0.9689922480620154,
+          "rank_accuracy": 0.9689922480620154,
+          "suit_accuracy": 1.0,
+          "ece": 0.062138468951217884,
+          "threshold": 0.5,
+          "coverage_at_threshold": 0.9767441860465116,
+          "accuracy_when_accepted": 0.9841269841269841,
+          "top_confusions": {
+            "Th\u21928h": 2,
+            "8c\u21924c": 1,
+            "9c\u21927c": 1
+          }
+        },
+        "camera": {
+          "samples": 129,
+          "top1": 1.0,
+          "rank_accuracy": 1.0,
+          "suit_accuracy": 1.0,
+          "ece": 0.034831106662750244,
+          "threshold": 0.5,
+          "coverage_at_threshold": 1.0,
+          "accuracy_when_accepted": 1.0,
+          "top_confusions": {}
+        },
+        "dim": {
+          "samples": 129,
+          "top1": 1.0,
+          "rank_accuracy": 1.0,
+          "suit_accuracy": 1.0,
+          "ece": 0.03920334577560425,
+          "threshold": 0.5,
+          "coverage_at_threshold": 1.0,
+          "accuracy_when_accepted": 1.0,
+          "top_confusions": {}
+        },
+        "direct": {
+          "samples": 129,
+          "top1": 1.0,
+          "rank_accuracy": 1.0,
+          "suit_accuracy": 1.0,
+          "ece": 0.03575485944747925,
+          "threshold": 0.5,
+          "coverage_at_threshold": 1.0,
+          "accuracy_when_accepted": 1.0,
+          "top_confusions": {}
+        },
+        "glare": {
+          "samples": 104,
+          "top1": 1.0,
+          "rank_accuracy": 1.0,
+          "suit_accuracy": 1.0,
+          "ece": 0.030708372592926025,
+          "threshold": 0.5,
+          "coverage_at_threshold": 1.0,
+          "accuracy_when_accepted": 1.0,
+          "top_confusions": {}
+        },
+        "lowres": {
+          "samples": 129,
+          "top1": 1.0,
+          "rank_accuracy": 1.0,
+          "suit_accuracy": 1.0,
+          "ece": 0.04312350491220637,
+          "threshold": 0.5,
+          "coverage_at_threshold": 1.0,
+          "accuracy_when_accepted": 1.0,
+          "top_confusions": {}
+        }
+      }
+    }
+  },
+  "parity": {
+    "maxAbsLogitDiff": 1.5020370483398438e-05,
+    "argmaxAgreement": 1.0,
+    "samples": 512,
+    "runtime": "onnxruntime 1.32.0 CPU"
+  },
+  "limitations": "Trained only on the RiverVanta synthetic card design; not validated on third-party card artwork.",
+  "license": "MIT (weights trained from original synthetic data)"
+}

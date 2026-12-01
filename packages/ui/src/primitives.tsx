@@ -63,9 +63,22 @@ export function Panel({ className, children, ...rest }: HTMLAttributes<HTMLDivEl
   );
 }
 
-export function PanelHeader({ title, meta, className }: { readonly title: ReactNode; readonly meta?: ReactNode; readonly className?: string }) {
+export function PanelHeader({
+  title,
+  meta,
+  className,
+}: {
+  readonly title: ReactNode;
+  readonly meta?: ReactNode;
+  readonly className?: string;
+}) {
   return (
-    <div className={cn('flex items-center justify-between gap-3 border-b border-line px-4 py-3', className)}>
+    <div
+      className={cn(
+        'flex items-center justify-between gap-3 border-b border-line px-4 py-3',
+        className,
+      )}
+    >
       <h2 className="text-[13px] font-medium tracking-[-0.005em] text-text">{title}</h2>
       {meta && <div className="text-xs text-muted">{meta}</div>}
     </div>
@@ -87,10 +100,18 @@ export function Metric({
   readonly tone?: 'default' | 'success' | 'warning' | 'error' | 'accent';
   readonly className?: string;
 }) {
-  const toneClass = { default: 'text-text', success: 'text-success', warning: 'text-warning', error: 'text-error', accent: 'text-accent-2' }[tone];
+  const toneClass = {
+    default: 'text-text',
+    success: 'text-success',
+    warning: 'text-warning',
+    error: 'text-error',
+    accent: 'text-accent-2',
+  }[tone];
   return (
     <div className={cn('min-w-0', className)}>
-      <div className="truncate text-[11px] font-medium uppercase tracking-[0.08em] text-faint">{label}</div>
+      <div className="truncate text-[11px] font-medium uppercase tracking-[0.08em] text-faint">
+        {label}
+      </div>
       <div className={cn('mt-1 truncate font-mono text-[15px] tabular-nums', toneClass)}>
         {value}
         {unit && <span className="ml-1 text-xs text-muted">{unit}</span>}
@@ -108,16 +129,39 @@ const statusTone = {
   active: 'bg-accent',
 } as const;
 
-export function StatusDot({ tone, pulse = false, className }: { readonly tone: keyof typeof statusTone; readonly pulse?: boolean; readonly className?: string }) {
+export function StatusDot({
+  tone,
+  pulse = false,
+  className,
+}: {
+  readonly tone: keyof typeof statusTone;
+  readonly pulse?: boolean;
+  readonly className?: string;
+}) {
   return (
     <span className={cn('relative inline-flex size-2 shrink-0', className)} aria-hidden>
-      {pulse && <span className={cn('absolute inset-0 animate-ping rounded-full opacity-50 motion-reduce:animate-none', statusTone[tone])} />}
+      {pulse && (
+        <span
+          className={cn(
+            'absolute inset-0 animate-ping rounded-full opacity-50 motion-reduce:animate-none',
+            statusTone[tone],
+          )}
+        />
+      )}
       <span className={cn('relative inline-flex size-2 rounded-full', statusTone[tone])} />
     </span>
   );
 }
 
-export function Badge({ children, tone = 'default', className }: { readonly children: ReactNode; readonly tone?: 'default' | 'accent' | 'success' | 'warning' | 'error'; readonly className?: string }) {
+export function Badge({
+  children,
+  tone = 'default',
+  className,
+}: {
+  readonly children: ReactNode;
+  readonly tone?: 'default' | 'accent' | 'success' | 'warning' | 'error';
+  readonly className?: string;
+}) {
   const t = {
     default: 'border-line text-muted',
     accent: 'border-accent/40 text-accent-2 bg-accent/10',
@@ -125,7 +169,17 @@ export function Badge({ children, tone = 'default', className }: { readonly chil
     warning: 'border-warning/30 text-warning bg-warning/10',
     error: 'border-error/30 text-error bg-error/10',
   }[tone];
-  return <span className={cn('inline-flex h-5 items-center gap-1 rounded-md border px-1.5 text-[11px] font-medium whitespace-nowrap', t, className)}>{children}</span>;
+  return (
+    <span
+      className={cn(
+        'inline-flex h-5 items-center gap-1 rounded-md border px-1.5 text-[11px] font-medium whitespace-nowrap',
+        t,
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
 }
 
 const levelColor: Record<ConfidenceLevel, string> = {
@@ -136,18 +190,50 @@ const levelColor: Record<ConfidenceLevel, string> = {
 };
 
 /** Horizontal confidence meter with the numeric score. */
-export function ConfidenceMeter({ score, level, className, showValue = true }: { readonly score: number; readonly level: ConfidenceLevel; readonly className?: string; readonly showValue?: boolean }) {
+export function ConfidenceMeter({
+  score,
+  level,
+  className,
+  showValue = true,
+}: {
+  readonly score: number;
+  readonly level: ConfidenceLevel;
+  readonly className?: string;
+  readonly showValue?: boolean;
+}) {
   return (
-    <div className={cn('flex items-center gap-2', className)} title={`Confidence ${(score * 100).toFixed(0)}% (${level})`}>
+    <div
+      className={cn('flex items-center gap-2', className)}
+      title={`Confidence ${(score * 100).toFixed(0)}% (${level})`}
+    >
       <div className="h-1 w-full min-w-10 overflow-hidden rounded-full bg-line">
-        <div className={cn('h-full rounded-full transition-[width] duration-300', levelColor[level])} style={{ width: `${Math.max(2, score * 100)}%` }} />
+        <div
+          className={cn('h-full rounded-full transition-[width] duration-300', levelColor[level])}
+          style={{ width: `${Math.max(2, score * 100)}%` }}
+        />
       </div>
-      {showValue && <span className="w-8 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted">{(score * 100).toFixed(0)}</span>}
+      {showValue && (
+        <span className="w-8 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted">
+          {(score * 100).toFixed(0)}
+        </span>
+      )}
     </div>
   );
 }
 
-export function Toggle({ checked, onCheckedChange, label, description, id }: { readonly checked: boolean; readonly onCheckedChange: (v: boolean) => void; readonly label: string; readonly description?: string; readonly id: string }) {
+export function Toggle({
+  checked,
+  onCheckedChange,
+  label,
+  description,
+  id,
+}: {
+  readonly checked: boolean;
+  readonly onCheckedChange: (v: boolean) => void;
+  readonly label: string;
+  readonly description?: string;
+  readonly id: string;
+}) {
   return (
     <div className="flex items-start justify-between gap-4 py-3">
       <label htmlFor={id} className="min-w-0 cursor-pointer">
@@ -191,7 +277,9 @@ export function Slider({
         <label htmlFor={id} className="text-[13px] text-muted">
           {label}
         </label>
-        <span className="font-mono text-[13px] tabular-nums text-text">{format ? format(value) : value}</span>
+        <span className="font-mono text-[13px] tabular-nums text-text">
+          {format ? format(value) : value}
+        </span>
       </div>
       <SliderPrimitive.Root
         id={id}
@@ -226,7 +314,11 @@ export function Segmented<T extends string>({
   readonly className?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn('inline-flex rounded-xl border border-line bg-bg p-0.5', className)}>
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={cn('inline-flex rounded-xl border border-line bg-bg p-0.5', className)}
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -236,7 +328,9 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={cn(
             'h-8 min-w-0 flex-1 truncate rounded-[10px] px-3 text-[13px] font-medium transition-colors',
-            value === o.value ? 'bg-surface-2 text-text shadow-[inset_0_0_0_1px_var(--color-line-strong)]' : 'text-muted hover:text-text',
+            value === o.value
+              ? 'bg-surface-2 text-text shadow-[inset_0_0_0_1px_var(--color-line-strong)]'
+              : 'text-muted hover:text-text',
           )}
         >
           {o.label}
@@ -246,6 +340,16 @@ export function Segmented<T extends string>({
   );
 }
 
-export function SectionLabel({ children, className }: { readonly children: ReactNode; readonly className?: string }) {
-  return <div className={cn('text-[11px] font-medium uppercase tracking-[0.1em] text-faint', className)}>{children}</div>;
+export function SectionLabel({
+  children,
+  className,
+}: {
+  readonly children: ReactNode;
+  readonly className?: string;
+}) {
+  return (
+    <div className={cn('text-[11px] font-medium uppercase tracking-[0.1em] text-faint', className)}>
+      {children}
+    </div>
+  );
 }

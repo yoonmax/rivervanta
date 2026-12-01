@@ -9,13 +9,35 @@ function toSvg(p: Primitive, i: number) {
     case 'rect':
       return <rect key={i} x={p.x} y={p.y} width={p.w} height={p.h} rx={p.r} fill={p.fill} />;
     case 'rectStroke':
-      return <rect key={i} x={p.x} y={p.y} width={p.w} height={p.h} rx={p.r} fill="none" stroke={p.color} strokeWidth={p.width} />;
+      return (
+        <rect
+          key={i}
+          x={p.x}
+          y={p.y}
+          width={p.w}
+          height={p.h}
+          rx={p.r}
+          fill="none"
+          stroke={p.color}
+          strokeWidth={p.width}
+        />
+      );
     case 'circle':
       return <circle key={i} cx={p.cx} cy={p.cy} r={p.r} fill={p.fill} />;
     case 'poly':
       return <polygon key={i} points={p.pts.join(' ')} fill={p.fill} />;
     case 'stroke':
-      return <polyline key={i} points={p.pts.join(' ')} fill="none" stroke={p.color} strokeWidth={p.width} strokeLinecap="round" strokeLinejoin="round" />;
+      return (
+        <polyline
+          key={i}
+          points={p.pts.join(' ')}
+          fill="none"
+          stroke={p.color}
+          strokeWidth={p.width}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      );
     default:
       return null;
   }
@@ -46,7 +68,11 @@ export const PlayingCard = memo(function PlayingCard({
       <div
         role="img"
         aria-label={label}
-        className={cn('grid aspect-[5/7] place-items-center rounded-[7px] border border-dashed border-line-strong bg-bg/60 font-mono text-xs text-faint', widths[size], className)}
+        className={cn(
+          'grid aspect-[5/7] place-items-center rounded-[7px] border border-dashed border-line-strong bg-bg/60 font-mono text-xs text-faint',
+          widths[size],
+          className,
+        )}
       >
         ?
       </div>
@@ -71,7 +97,15 @@ export const PlayingCard = memo(function PlayingCard({
   );
 });
 
-export function CardSlot({ children, label, className }: { readonly children: React.ReactNode; readonly label?: string; readonly className?: string }) {
+export function CardSlot({
+  children,
+  label,
+  className,
+}: {
+  readonly children: React.ReactNode;
+  readonly label?: string;
+  readonly className?: string;
+}) {
   return (
     <div className={cn('flex flex-col items-center gap-1', className)}>
       {children}

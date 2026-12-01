@@ -26,7 +26,13 @@ function route(path: string) {
 }
 
 function Fallback() {
-  return <div className="h-40 animate-pulse rounded-2xl bg-bg-2/60 motion-reduce:animate-none" aria-busy="true" aria-label="Loading" />;
+  return (
+    <div
+      className="h-40 animate-pulse rounded-2xl bg-bg-2/60 motion-reduce:animate-none"
+      aria-busy="true"
+      aria-label="Loading"
+    />
+  );
 }
 
 export function App() {

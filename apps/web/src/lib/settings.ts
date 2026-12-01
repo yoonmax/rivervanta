@@ -4,10 +4,31 @@ import type { Point } from '@rivervanta/shared';
 
 export type PerformancePreset = 'battery' | 'balanced' | 'quality';
 
-export const PRESETS: Record<PerformancePreset, { label: string; targetFps: number; maxSide: number; rectifiedScale: number; description: string }> = {
-  battery: { label: 'Battery saver', targetFps: 3, maxSide: 960, rectifiedScale: 0.5, description: '3 analyses/s, 960 px frames' },
-  balanced: { label: 'Balanced', targetFps: 6, maxSide: 1280, rectifiedScale: 0.75, description: '6 analyses/s, 1280 px frames' },
-  quality: { label: 'Quality', targetFps: 10, maxSide: 1600, rectifiedScale: 0.9, description: 'Up to 10 analyses/s, 1600 px frames' },
+export const PRESETS: Record<
+  PerformancePreset,
+  { label: string; targetFps: number; maxSide: number; rectifiedScale: number; description: string }
+> = {
+  battery: {
+    label: 'Battery saver',
+    targetFps: 3,
+    maxSide: 960,
+    rectifiedScale: 0.5,
+    description: '3 analyses/s, 960 px frames',
+  },
+  balanced: {
+    label: 'Balanced',
+    targetFps: 6,
+    maxSide: 1280,
+    rectifiedScale: 0.75,
+    description: '6 analyses/s, 1280 px frames',
+  },
+  quality: {
+    label: 'Quality',
+    targetFps: 10,
+    maxSide: 1600,
+    rectifiedScale: 0.9,
+    description: 'Up to 10 analyses/s, 1600 px frames',
+  },
 };
 
 export interface Settings {

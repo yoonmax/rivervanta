@@ -29,7 +29,10 @@ export function findDuplicateObservations(cards: readonly CardObservation[]): Va
   const issues: ValidationIssue[] = [];
   for (const [id, slots] of bySlot) {
     if (slots.length > 1) {
-      const code = cardToCode({ rank: '23456789TJQKA'[id >> 2] as never, suit: 'shdc'[id & 3] as never });
+      const code = cardToCode({
+        rank: '23456789TJQKA'[id >> 2] as never,
+        suit: 'shdc'[id & 3] as never,
+      });
       issues.push({
         code: 'duplicate-card',
         severity: 'error',
@@ -42,7 +45,10 @@ export function findDuplicateObservations(cards: readonly CardObservation[]): Va
 }
 
 /** Board count must be 0, 3, 4 or 5 and consistent with the street when the street is known. */
-export function validateBoard(board: readonly CardObservation[], street?: BettingStreet): ValidationIssue[] {
+export function validateBoard(
+  board: readonly CardObservation[],
+  street?: BettingStreet,
+): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const visible = board.filter((b) => b.status !== 'not-visible');
   const n = visible.length;
@@ -83,15 +89,37 @@ export function validateBoard(board: readonly CardObservation[], street?: Bettin
 export function validateVariant(variant: PokerVariant): ValidationIssue[] {
   if (SUPPORTED_ANALYSIS_VARIANTS.includes(variant)) return [];
   if (EXPERIMENTAL_VARIANTS.includes(variant)) {
-    return [{ code: 'unsupported-variant', severity: 'info', message: `${variant.toUpperCase()} analysis is experimental.` }];
+    return [
+      {
+        code: 'unsupported-variant',
+        severity: 'info',
+        message: `${variant.toUpperCase()} analysis is experimental.`,
+      },
+    ];
   }
   if (variant === 'unknown') {
-    return [{ code: 'missing-input', severity: 'warning', message: 'Poker variant could not be determined.' }];
+    return [
+      {
+        code: 'missing-input',
+        severity: 'warning',
+        message: 'Poker variant could not be determined.',
+      },
+    ];
   }
-  return [{ code: 'unsupported-variant', severity: 'error', message: `${variant.toUpperCase()} is not supported for analysis.` }];
+  return [
+    {
+      code: 'unsupported-variant',
+      severity: 'error',
+      message: `${variant.toUpperCase()} is not supported for analysis.`,
+    },
+  ];
 }
 
-export function validateHoleCards(variant: PokerVariant, holeCards: readonly CardObservation[], seat: number): ValidationIssue[] {
+export function validateHoleCards(
+  variant: PokerVariant,
+  holeCards: readonly CardObservation[],
+  seat: number,
+): ValidationIssue[] {
   if (variant === 'unknown' || holeCards.length === 0) return [];
   const expected = HOLE_CARD_COUNT[variant];
   if (holeCards.length !== expected) {
@@ -106,7 +134,10 @@ export function validateHoleCards(variant: PokerVariant, holeCards: readonly Car
   return [];
 }
 
-export function lowConfidenceIssues(cards: readonly CardObservation[], threshold = 0.55): ValidationIssue[] {
+export function lowConfidenceIssues(
+  cards: readonly CardObservation[],
+  threshold = 0.55,
+): ValidationIssue[] {
   const low = cards.filter((c) => c.status === 'identified' && c.confidence.score < threshold);
   if (low.length === 0) return [];
   return [
@@ -128,9 +159,16 @@ export function validateTable(table: TableObservation): ValidationIssue[] {
   const cards = allCardObservations(table);
   return [
     ...validateVariant(table.variant.value),
-    ...validateBoard(table.board, table.street.provenance === 'observed' ? table.street.value : undefined),
+    ...validateBoard(
+      table.board,
+      table.street.provenance === 'observed' ? table.street.value : undefined,
+    ),
     ...table.players.flatMap((p) =>
-      validateHoleCards(table.variant.value, p.holeCards.filter((h) => h.status !== 'not-visible'), p.seat),
+      validateHoleCards(
+        table.variant.value,
+        p.holeCards.filter((h) => h.status !== 'not-visible'),
+        p.seat,
+      ),
     ),
     ...findDuplicateObservations(cards),
     ...lowConfidenceIssues(cards),
@@ -154,11 +192,24 @@ export function streetFromBoardCount(n: number): BettingStreet {
 }
 
 /** Marks observations involved in a duplicate conflict as unidentified (identity unknown). */
-export function demoteConflicts(cards: readonly CardObservation[], issues: readonly ValidationIssue[]): CardObservation[] {
-  const conflicted = new Set(issues.filter((i) => i.code === 'duplicate-card').flatMap((i) => i.slots ?? []));
+export function demoteConflicts(
+  cards: readonly CardObservation[],
+  issues: readonly ValidationIssue[],
+): CardObservation[] {
+  const conflicted = new Set(
+    issues.filter((i) => i.code === 'duplicate-card').flatMap((i) => i.slots ?? []),
+  );
   return cards.map((c) =>
     conflicted.has(c.slot)
-      ? { ...c, card: null, status: 'unidentified', confidence: { score: 0, level: 'rejected' }, alternatives: c.card ? [{ card: c.card, score: c.confidence.score }, ...(c.alternatives ?? [])] : c.alternatives }
+      ? {
+          ...c,
+          card: null,
+          status: 'unidentified',
+          confidence: { score: 0, level: 'rejected' },
+          alternatives: c.card
+            ? [{ card: c.card, score: c.confidence.score }, ...(c.alternatives ?? [])]
+            : c.alternatives,
+        }
       : c,
   );
 }

@@ -81,7 +81,8 @@ export function classCombos(cls: HandClass, weight = 1): Combo[] {
 
 function normaliseClass(hi: CardRank, lo: CardRank, kind: '' | 's' | 'o'): HandClass[] {
   if (hi === lo) {
-    if (kind) throw new RangeParseError(`Pairs cannot be suited/offsuit: ${hi}${lo}${kind}`, hi + lo);
+    if (kind)
+      throw new RangeParseError(`Pairs cannot be suited/offsuit: ${hi}${lo}${kind}`, hi + lo);
     return [`${hi}${lo}`];
   }
   const [a, b] = ri(hi) > ri(lo) ? [hi, lo] : [lo, hi];
@@ -148,7 +149,8 @@ export function parseRange(input: string): Range {
     if (token.endsWith('+')) {
       const { hi, lo, kind } = parseClassToken(token.slice(0, -1));
       if (hi === lo) {
-        for (let r = ri(hi); r <= 12; r++) normaliseClass(CARD_RANKS[r]!, CARD_RANKS[r]!, '').forEach(set);
+        for (let r = ri(hi); r <= 12; r++)
+          normaliseClass(CARD_RANKS[r]!, CARD_RANKS[r]!, '').forEach(set);
       } else {
         for (let r = ri(lo); r < ri(hi); r++) normaliseClass(hi, CARD_RANKS[r]!, kind).forEach(set);
       }
@@ -161,7 +163,8 @@ export function parseRange(input: string): Range {
       const b = parseClassToken(token.slice(dash + 1));
       if (a.hi === a.lo && b.hi === b.lo) {
         const [from, to] = [Math.min(ri(a.hi), ri(b.hi)), Math.max(ri(a.hi), ri(b.hi))];
-        for (let r = from; r <= to; r++) normaliseClass(CARD_RANKS[r]!, CARD_RANKS[r]!, '').forEach(set);
+        for (let r = from; r <= to; r++)
+          normaliseClass(CARD_RANKS[r]!, CARD_RANKS[r]!, '').forEach(set);
       } else if (a.hi === b.hi && a.kind === b.kind && a.hi !== a.lo && b.hi !== b.lo) {
         const [from, to] = [Math.min(ri(a.lo), ri(b.lo)), Math.max(ri(a.lo), ri(b.lo))];
         for (let r = from; r <= to; r++) normaliseClass(a.hi, CARD_RANKS[r]!, a.kind).forEach(set);

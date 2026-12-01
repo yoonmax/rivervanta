@@ -1,5 +1,19 @@
-import { advanceBots, applyAction, createHand, heuristicDecision, type EngineState } from '@rivervanta/game-state';
-import { SCENE_HEIGHT, SCENE_WIDTH, buildScene, drawPrimitives, randomQuad, sceneFromSimulation, simulateCapture } from '@rivervanta/vision';
+import {
+  advanceBots,
+  applyAction,
+  createHand,
+  heuristicDecision,
+  type EngineState,
+} from '@rivervanta/game-state';
+import {
+  SCENE_HEIGHT,
+  SCENE_WIDTH,
+  buildScene,
+  drawPrimitives,
+  randomQuad,
+  sceneFromSimulation,
+  simulateCapture,
+} from '@rivervanta/vision';
 
 /**
  * Deterministic synthetic "recording" for the public demo: a seeded simulated hand whose
@@ -43,7 +57,11 @@ export interface DemoFrame {
 }
 
 /** Renders demo frames (browser only; needs a canvas). */
-export function renderDemoFrames(states: readonly EngineState[], width = 1280, height = 720): DemoFrame[] {
+export function renderDemoFrames(
+  states: readonly EngineState[],
+  width = 1280,
+  height = 720,
+): DemoFrame[] {
   const canvas = document.createElement('canvas');
   const dw = 1440;
   const dh = Math.round((dw * SCENE_HEIGHT) / SCENE_WIDTH);
@@ -51,7 +69,11 @@ export function renderDemoFrames(states: readonly EngineState[], width = 1280, h
   canvas.height = dh;
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   return states.map((state, index) => {
-    drawPrimitives(ctx, buildScene(sceneFromSimulation(state, DEMO_SESSION_CODE)), dw / SCENE_WIDTH);
+    drawPrimitives(
+      ctx,
+      buildScene(sceneFromSimulation(state, DEMO_SESSION_CODE)),
+      dw / SCENE_WIDTH,
+    );
     const display = ctx.getImageData(0, 0, dw, dh);
     const seed = 1000 + index;
     const captured = simulateCapture(display, {
@@ -65,6 +87,10 @@ export function renderDemoFrames(states: readonly EngineState[], width = 1280, h
       background: [14, 15, 18],
       seed,
     });
-    return { image: new ImageData(new Uint8ClampedArray(captured.data), width, height), state, index };
+    return {
+      image: new ImageData(new Uint8ClampedArray(captured.data), width, height),
+      state,
+      index,
+    };
   });
 }

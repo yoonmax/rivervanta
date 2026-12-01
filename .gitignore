@@ -45,3 +45,6 @@ research/evaluation/reports/private/
 CLAUDE.md
 .vercel
 
+
+# Generated end-to-end fixtures
+apps/web/e2e/fixtures/

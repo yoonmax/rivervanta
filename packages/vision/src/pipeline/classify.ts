@@ -49,7 +49,10 @@ export interface CardClassifier {
 
 const PAD = 3;
 
-function roiBox(card: BoundingBox, roi: { x: number; y: number; w: number; h: number; outW: number; outH: number }): BoundingBox {
+function roiBox(
+  card: BoundingBox,
+  roi: { x: number; y: number; w: number; h: number; outW: number; outH: number },
+): BoundingBox {
   const sx = card.width / 100;
   const sy = card.height / 140;
   const padX = (PAD / roi.outW) * roi.w;
@@ -87,7 +90,8 @@ function margin(scores: readonly number[]): { best: number; index: number; secon
   let index = 0;
   for (let i = 1; i < scores.length; i++) if (scores[i]! > scores[index]!) index = i;
   let second = -Infinity;
-  for (let i = 0; i < scores.length; i++) if (i !== index && scores[i]! > second) second = scores[i]!;
+  for (let i = 0; i < scores.length; i++)
+    if (i !== index && scores[i]! > second) second = scores[i]!;
   return { best: scores[index]!, index, second };
 }
 
@@ -131,11 +135,21 @@ const COLOR_SIGMA = 0.09;
 
 export function classifyCardTemplate(image: RgbaImage, box: BoundingBox): CardClassification {
   const { ranks, suits } = getTemplates();
-  const rankImg = cropResize(image, roiBox(box, RANK_ROI), RANK_ROI.outW + 2 * PAD, RANK_ROI.outH + 2 * PAD);
+  const rankImg = cropResize(
+    image,
+    roiBox(box, RANK_ROI),
+    RANK_ROI.outW + 2 * PAD,
+    RANK_ROI.outH + 2 * PAD,
+  );
   const rankInk = inkMap(rankImg).data;
   const rankScores = ranks.map((t) => bestNcc(rankInk, RANK_ROI.outW + 2 * PAD, t));
 
-  const suitImg = cropResize(image, roiBox(box, SUIT_ROI), SUIT_ROI.outW + 2 * PAD, SUIT_ROI.outH + 2 * PAD);
+  const suitImg = cropResize(
+    image,
+    roiBox(box, SUIT_ROI),
+    SUIT_ROI.outW + 2 * PAD,
+    SUIT_ROI.outH + 2 * PAD,
+  );
   const suitInkImg = inkMap(suitImg);
   const shapeScores = suits.map((t) => bestNcc(suitInkImg.data, SUIT_ROI.outW + 2 * PAD, t));
 
@@ -148,7 +162,8 @@ export function classifyCardTemplate(image: RgbaImage, box: BoundingBox): CardCl
     const f = colorFeature(ink, face);
     const p = protos[s];
     // Luma differences are down-weighted: exposure changes them more than chromaticity.
-    const d2 = (f[0] - p[0]) ** 2 + (f[1] - p[1]) ** 2 + (f[2] - p[2]) ** 2 + 0.25 * (f[3] - p[3]) ** 2;
+    const d2 =
+      (f[0] - p[0]) ** 2 + (f[1] - p[1]) ** 2 + (f[2] - p[2]) ** 2 + 0.25 * (f[3] - p[3]) ** 2;
     return Math.exp(-d2 / (2 * COLOR_SIGMA * COLOR_SIGMA));
   });
   const suitScores = shapeScores.map((s, i) => 0.55 * Math.max(0, s) + 0.45 * colorScores[i]!);

@@ -61,7 +61,9 @@ function sampleValue(obs: CardObservation): SlotValue {
   return 'unknown';
 }
 
-function vote(samples: readonly SlotSample[]): { value: SlotValue; share: number; support: number; meanScore: number } | null {
+function vote(
+  samples: readonly SlotSample[],
+): { value: SlotValue; share: number; support: number; meanScore: number } | null {
   const tally = new Map<SlotValue, { w: number; n: number; s: number }>();
   let total = 0;
   for (const s of samples) {
@@ -134,7 +136,10 @@ export class TemporalTracker {
         if (track.samples.length > this.opts.window) track.samples.shift();
         const v = vote(track.samples);
         if (v && v.support >= this.opts.minSupport) {
-          const needed = track.stable !== null && v.value !== track.stable ? this.opts.switchShare : this.opts.acceptShare;
+          const needed =
+            track.stable !== null && v.value !== track.stable
+              ? this.opts.switchShare
+              : this.opts.acceptShare;
           if (v.share >= needed) {
             track.stable = v.value;
             track.stableShare = v.share * v.meanScore;
@@ -165,13 +170,23 @@ export class TemporalTracker {
 
   private stableCard(slot: SlotId, now: number): CardObservation {
     const track = this.slots.get(slot);
-    const empty: CardObservation = { slot, card: null, status: 'unidentified', confidence: makeConfidence(0), provenance: 'unknown' };
+    const empty: CardObservation = {
+      slot,
+      card: null,
+      status: 'unidentified',
+      confidence: makeConfidence(0),
+      provenance: 'unknown',
+    };
     if (!track || track.stable === null) return empty;
     const latest = track.samples[track.samples.length - 1]!;
     const stale = now - latest.t > this.opts.staleAfterMs;
-    const conf = makeConfidence(track.stableShare * (stale ? 0.5 : 1), { support: track.samples.length });
-    if (track.stable === 'empty') return { slot, card: null, status: 'not-visible', confidence: conf, provenance: 'observed' };
-    if (track.stable === 'face-down') return { slot, card: null, status: 'face-down', confidence: conf, provenance: 'observed' };
+    const conf = makeConfidence(track.stableShare * (stale ? 0.5 : 1), {
+      support: track.samples.length,
+    });
+    if (track.stable === 'empty')
+      return { slot, card: null, status: 'not-visible', confidence: conf, provenance: 'observed' };
+    if (track.stable === 'face-down')
+      return { slot, card: null, status: 'face-down', confidence: conf, provenance: 'observed' };
     if (track.stable === 'unknown') return empty;
     const box = latest.obs.box;
     return {
@@ -199,7 +214,8 @@ export class TemporalTracker {
 
   snapshot(now: number): TemporalSnapshot {
     const base = this.lastTable;
-    if (!base) return { table: null, issues: [], lastUpdate: null, framesObserved: 0, stability: 0 };
+    if (!base)
+      return { table: null, issues: [], lastUpdate: null, framesObserved: 0, stability: 0 };
     const board = base.board.map((b) => this.stableCard(b.slot, now));
     const players: PlayerObservation[] = base.players.map((p) => {
       const sts = this.statuses.get(p.seat) ?? [];
@@ -213,14 +229,20 @@ export class TemporalTracker {
         holeCards: p.holeCards.map((h) => this.stableCard(h.slot, now)),
       };
     });
-    const visible = board.filter((b) => b.status !== 'not-visible' && b.status !== 'unidentified').length;
+    const visible = board.filter(
+      (b) => b.status !== 'not-visible' && b.status !== 'unidentified',
+    ).length;
     const street = streetFromBoardCount(visible);
     const table: TableObservation = {
       ...base,
       board,
       players,
       pot: this.stableNumber('pot'),
-      street: { value: street, provenance: street === 'unknown' ? 'unknown' : 'inferred', confidence: makeConfidence(street === 'unknown' ? 0 : 0.9) },
+      street: {
+        value: street,
+        provenance: street === 'unknown' ? 'unknown' : 'inferred',
+        confidence: makeConfidence(street === 'unknown' ? 0 : 0.9),
+      },
     };
     const issues: ValidationIssue[] = validateTable(table);
     if (this.lastT !== null && now - this.lastT > this.opts.staleAfterMs) {
@@ -231,7 +253,9 @@ export class TemporalTracker {
       });
     }
     const tracked = [...this.slots.values()];
-    const stability = tracked.length ? tracked.filter((s) => s.stable !== null).length / tracked.length : 0;
+    const stability = tracked.length
+      ? tracked.filter((s) => s.stable !== null).length / tracked.length
+      : 0;
     return { table, issues, lastUpdate: this.lastT, framesObserved: this.frames, stability };
   }
 }

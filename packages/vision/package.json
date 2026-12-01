@@ -9,11 +9,17 @@
     "./spec": "./src/spec/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "export:crops": "tsx scripts/export-crops.ts",
+    "bench": "tsx scripts/bench.ts"
   },
   "dependencies": {
     "@rivervanta/game-state": "workspace:*",
     "@rivervanta/shared": "workspace:*"
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "devDependencies": {
+    "onnxruntime-web": "^1.31.1",
+    "sharp": "^0.35.6"
+  }
 }

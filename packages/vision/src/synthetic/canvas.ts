@@ -17,7 +17,13 @@ function roundRectPath(ctx: Ctx2D, x: number, y: number, w: number, h: number, r
 }
 
 /** Draws the display list with Canvas 2D. Coordinates are canonical; `scale` maps to pixels. */
-export function drawPrimitives(ctx: Ctx2D, prims: readonly Primitive[], scale = 1, offsetX = 0, offsetY = 0): void {
+export function drawPrimitives(
+  ctx: Ctx2D,
+  prims: readonly Primitive[],
+  scale = 1,
+  offsetX = 0,
+  offsetY = 0,
+): void {
   ctx.save();
   ctx.setTransform(scale, 0, 0, scale, -offsetX * scale, -offsetY * scale);
   ctx.lineCap = 'round';

@@ -20,13 +20,34 @@ export class CameraError extends Error {
 }
 
 export const CAMERA_ERROR_COPY: Record<CameraErrorKind, { title: string; body: string }> = {
-  'insecure-context': { title: 'Secure connection required', body: 'Browsers only expose the camera on HTTPS or localhost. Open RiverVanta over HTTPS.' },
-  unsupported: { title: 'Camera API unavailable', body: 'This browser does not support camera capture. Try current Safari, Chrome, Edge or Firefox.' },
-  'permission-denied': { title: 'Camera permission denied', body: 'Allow camera access for this site in your browser settings, then try again. On iPhone: Settings › Safari › Camera.' },
-  'not-found': { title: 'No camera found', body: 'No video input device is available on this device.' },
-  'in-use': { title: 'Camera is busy', body: 'Another app or tab is using the camera. Close it and try again.' },
-  overconstrained: { title: 'Camera mode unavailable', body: 'The selected camera cannot provide the requested resolution. Choose another camera or resolution.' },
-  unknown: { title: 'Camera could not start', body: 'An unexpected error occurred while starting the camera.' },
+  'insecure-context': {
+    title: 'Secure connection required',
+    body: 'Browsers only expose the camera on HTTPS or localhost. Open RiverVanta over HTTPS.',
+  },
+  unsupported: {
+    title: 'Camera API unavailable',
+    body: 'This browser does not support camera capture. Try current Safari, Chrome, Edge or Firefox.',
+  },
+  'permission-denied': {
+    title: 'Camera permission denied',
+    body: 'Allow camera access for this site in your browser settings, then try again. On iPhone: Settings › Safari › Camera.',
+  },
+  'not-found': {
+    title: 'No camera found',
+    body: 'No video input device is available on this device.',
+  },
+  'in-use': {
+    title: 'Camera is busy',
+    body: 'Another app or tab is using the camera. Close it and try again.',
+  },
+  overconstrained: {
+    title: 'Camera mode unavailable',
+    body: 'The selected camera cannot provide the requested resolution. Choose another camera or resolution.',
+  },
+  unknown: {
+    title: 'Camera could not start',
+    body: 'An unexpected error occurred while starting the camera.',
+  },
 };
 
 export function mapCameraError(err: unknown): CameraError {
@@ -63,13 +84,16 @@ export async function startCamera(req: CameraRequest): Promise<MediaStream> {
   if (typeof window !== 'undefined' && !window.isSecureContext) {
     throw new CameraError('insecure-context', 'Insecure context');
   }
-  if (!navigator.mediaDevices?.getUserMedia) throw new CameraError('unsupported', 'getUserMedia missing');
+  if (!navigator.mediaDevices?.getUserMedia)
+    throw new CameraError('unsupported', 'getUserMedia missing');
   const [w, h] = req.resolution === '1080p' ? [1920, 1080] : [1280, 720];
   const video: MediaTrackConstraints = {
     width: { ideal: w },
     height: { ideal: h },
     frameRate: { ideal: 30, max: 30 },
-    ...(req.deviceId ? { deviceId: { exact: req.deviceId } } : { facingMode: { ideal: req.facingMode } }),
+    ...(req.deviceId
+      ? { deviceId: { exact: req.deviceId } }
+      : { facingMode: { ideal: req.facingMode } }),
   };
   try {
     return await navigator.mediaDevices.getUserMedia({ video, audio: false });

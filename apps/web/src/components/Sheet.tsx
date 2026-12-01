@@ -32,9 +32,16 @@ export function Sheet({
           <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-bg-2/95 px-5 py-4 backdrop-blur">
             <div>
               <Dialog.Title className="text-[15px] font-medium text-text">{title}</Dialog.Title>
-              {description && <Dialog.Description className="mt-0.5 text-[13px] text-muted">{description}</Dialog.Description>}
+              {description && (
+                <Dialog.Description className="mt-0.5 text-[13px] text-muted">
+                  {description}
+                </Dialog.Description>
+              )}
             </div>
-            <Dialog.Close className="-mr-1 grid size-9 place-items-center rounded-lg text-muted hover:bg-surface hover:text-text" aria-label="Close">
+            <Dialog.Close
+              className="-mr-1 grid size-9 place-items-center rounded-lg text-muted hover:bg-surface hover:text-text"
+              aria-label="Close"
+            >
               <X size={18} />
             </Dialog.Close>
           </div>

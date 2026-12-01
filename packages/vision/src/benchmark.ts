@@ -18,12 +18,42 @@ export interface BenchmarkCondition {
 
 export const BENCHMARK_CONDITIONS: readonly BenchmarkCondition[] = [
   { id: 'direct', label: 'Direct render', capture: null },
-  { id: 'camera', label: 'Camera (mild perspective, noise)', capture: { width: 1280, height: 720, perspective: 0.03, noise: 3, gain: 0.92, bias: 5 } },
-  { id: 'angle', label: 'Strong perspective', capture: { width: 1280, height: 720, perspective: 0.06, noise: 3 } },
-  { id: 'dim', label: 'Dim lighting', capture: { width: 1280, height: 720, perspective: 0.03, gain: 0.55, noise: 4 } },
-  { id: 'blur', label: 'Motion/focus blur', capture: { width: 1280, height: 720, perspective: 0.03, blur: 2, noise: 2 } },
-  { id: 'glare', label: 'Glare', capture: { width: 1280, height: 720, perspective: 0.03, noise: 3, glare: { x: 760, y: 330, radius: 220, strength: 0.55 } } },
-  { id: 'lowres', label: 'Low resolution (640×360)', capture: { width: 640, height: 360, perspective: 0.03, noise: 3 } },
+  {
+    id: 'camera',
+    label: 'Camera (mild perspective, noise)',
+    capture: { width: 1280, height: 720, perspective: 0.03, noise: 3, gain: 0.92, bias: 5 },
+  },
+  {
+    id: 'angle',
+    label: 'Strong perspective',
+    capture: { width: 1280, height: 720, perspective: 0.06, noise: 3 },
+  },
+  {
+    id: 'dim',
+    label: 'Dim lighting',
+    capture: { width: 1280, height: 720, perspective: 0.03, gain: 0.55, noise: 4 },
+  },
+  {
+    id: 'blur',
+    label: 'Motion/focus blur',
+    capture: { width: 1280, height: 720, perspective: 0.03, blur: 2, noise: 2 },
+  },
+  {
+    id: 'glare',
+    label: 'Glare',
+    capture: {
+      width: 1280,
+      height: 720,
+      perspective: 0.03,
+      noise: 3,
+      glare: { x: 760, y: 330, radius: 220, strength: 0.55 },
+    },
+  },
+  {
+    id: 'lowres',
+    label: 'Low resolution (640×360)',
+    capture: { width: 640, height: 360, perspective: 0.03, noise: 3 },
+  },
 ];
 
 export interface ConditionMetrics {
@@ -105,7 +135,11 @@ export async function runRecognitionBenchmark(opts: {
       const display = renderScene(scene);
       const frame = cond.capture ? simulateCapture(display, { ...cond.capture, seed }) : display;
       const t0 = now();
-      const res = await recognizeFrame(frame, { frameId: i, timestamp: 0, source: 'synthetic' }, opts.classifier ? { classifier: opts.classifier } : {});
+      const res = await recognizeFrame(
+        frame,
+        { frameId: i, timestamp: 0, source: 'synthetic' },
+        opts.classifier ? { classifier: opts.classifier } : {},
+      );
       m.latencies.push(now() - t0);
       if (res.timings.classify !== undefined) m.classifyMs.push(res.timings.classify);
       m.frames++;
@@ -128,7 +162,8 @@ export async function runRecognitionBenchmark(opts: {
     results.push(m);
   }
   const all = results.flatMap((r) => r.latencies);
-  const sum = (k: keyof ConditionMetrics): number => results.reduce((a, r) => a + (r[k] as number), 0);
+  const sum = (k: keyof ConditionMetrics): number =>
+    results.reduce((a, r) => a + (r[k] as number), 0);
   const truthN = sum('cardsTruth');
   return {
     classifier: opts.classifier?.kind ?? 'template',

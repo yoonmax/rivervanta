@@ -1,9 +1,23 @@
 import { useEffect, useRef } from 'react';
-import { SCENE_HEIGHT, SCENE_WIDTH, buildScene, drawPrimitives, type SceneState } from '@rivervanta/vision';
+import {
+  SCENE_HEIGHT,
+  SCENE_WIDTH,
+  buildScene,
+  drawPrimitives,
+  type SceneState,
+} from '@rivervanta/vision';
 import { cn } from '@rivervanta/ui';
 
 /** Renders the controlled scene with Canvas 2D at the element's device-pixel size. */
-export function SceneCanvas({ scene, className, label = 'Controlled simulation table' }: { readonly scene: SceneState; readonly className?: string; readonly label?: string }) {
+export function SceneCanvas({
+  scene,
+  className,
+  label = 'Controlled simulation table',
+}: {
+  readonly scene: SceneState;
+  readonly className?: string;
+  readonly label?: string;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -29,5 +43,12 @@ export function SceneCanvas({ scene, className, label = 'Controlled simulation t
     void document.fonts?.ready.then(draw);
     return () => ro.disconnect();
   }, [scene]);
-  return <canvas ref={ref} role="img" aria-label={label} className={cn('block h-full w-full', className)} />;
+  return (
+    <canvas
+      ref={ref}
+      role="img"
+      aria-label={label}
+      className={cn('block h-full w-full', className)}
+    />
+  );
 }

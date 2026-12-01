@@ -14,7 +14,10 @@ export interface RpcResponse<T = unknown> {
 
 export class WorkerClient {
   private nextId = 1;
-  private readonly pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();
+  private readonly pending = new Map<
+    number,
+    { resolve: (v: unknown) => void; reject: (e: Error) => void }
+  >();
 
   constructor(private readonly worker: Worker) {
     worker.onmessage = (ev: MessageEvent<RpcResponse>) => {
@@ -50,7 +53,9 @@ export class WorkerClient {
 }
 
 /** Worker-side helper: dispatches typed handlers and posts responses. */
-export function serveRpc(handlers: Record<string, (payload: never) => unknown | Promise<unknown>>): void {
+export function serveRpc(
+  handlers: Record<string, (payload: never) => unknown | Promise<unknown>>,
+): void {
   self.onmessage = async (ev: MessageEvent<RpcRequest>) => {
     const { id, type, payload } = ev.data;
     const handler = handlers[type];
@@ -59,7 +64,11 @@ export function serveRpc(handlers: Record<string, (payload: never) => unknown | 
       const result = await handler(payload as never);
       (self as unknown as Worker).postMessage({ id, ok: true, result } satisfies RpcResponse);
     } catch (err) {
-      (self as unknown as Worker).postMessage({ id, ok: false, error: err instanceof Error ? err.message : String(err) } satisfies RpcResponse);
+      (self as unknown as Worker).postMessage({
+        id,
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+      } satisfies RpcResponse);
     }
   };
 }

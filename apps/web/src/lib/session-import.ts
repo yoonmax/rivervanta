@@ -6,13 +6,15 @@ import type { SessionRecord } from './db';
 const ExportSchema = z.object({
   format: z.literal('rivervanta.session'),
   version: z.literal(1),
-  session: z.object({
-    id: z.string(),
-    kind: z.enum(['recording', 'camera', 'simulation', 'demo']),
-    createdAt: z.string(),
-    title: z.string(),
-    hand: CompletedHandSchema.nullable(),
-  }).passthrough(),
+  session: z
+    .object({
+      id: z.string(),
+      kind: z.enum(['recording', 'camera', 'simulation', 'demo']),
+      createdAt: z.string(),
+      title: z.string(),
+      hand: CompletedHandSchema.nullable(),
+    })
+    .passthrough(),
 });
 
 /** Validates an exported session file. Throws a readable error on invalid input. */
@@ -24,6 +26,9 @@ export function parseSessionExport(text: string): SessionRecord {
     throw new Error('File is not valid JSON.');
   }
   const parsed = ExportSchema.safeParse(json);
-  if (!parsed.success) throw new Error(`Not a RiverVanta session export: ${parsed.error.issues[0]?.message ?? 'invalid'}`);
+  if (!parsed.success)
+    throw new Error(
+      `Not a RiverVanta session export: ${parsed.error.issues[0]?.message ?? 'invalid'}`,
+    );
   return parsed.data.session as unknown as SessionRecord;
 }

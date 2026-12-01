@@ -254,7 +254,8 @@ export function bestFiveInts(cards: readonly number[]): number[] {
  * Works for 4- or 5-card Omaha and a 3–5 card board (best over all legal combinations).
  */
 export function evaluateOmahaInts(hole: readonly number[], board: readonly number[]): number {
-  if (board.length < 3) throw new RangeError('Omaha evaluation requires at least three board cards');
+  if (board.length < 3)
+    throw new RangeError('Omaha evaluation requires at least three board cards');
   const five = [0, 0, 0, 0, 0];
   let best = -1;
   for (let h1 = 0; h1 < hole.length - 1; h1++)

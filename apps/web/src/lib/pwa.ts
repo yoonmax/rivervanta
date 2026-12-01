@@ -46,7 +46,9 @@ export async function initPwa(): Promise<void> {
     e.preventDefault();
     usePwa.getState().set({ installEvent: e as BeforeInstallPromptEvent });
   });
-  window.addEventListener('appinstalled', () => usePwa.getState().set({ installed: true, installEvent: null }));
+  window.addEventListener('appinstalled', () =>
+    usePwa.getState().set({ installed: true, installEvent: null }),
+  );
   window.addEventListener('online', () => usePwa.getState().set({ online: true }));
   window.addEventListener('offline', () => usePwa.getState().set({ online: false }));
   if (!('serviceWorker' in navigator) || import.meta.env.DEV) return;
@@ -76,5 +78,7 @@ export async function promptInstall(): Promise<'accepted' | 'dismissed' | 'unava
 export async function cacheSummary(): Promise<{ name: string; entries: number }[]> {
   if (typeof caches === 'undefined') return [];
   const names = await caches.keys();
-  return Promise.all(names.map(async (name) => ({ name, entries: (await (await caches.open(name)).keys()).length })));
+  return Promise.all(
+    names.map(async (name) => ({ name, entries: (await (await caches.open(name)).keys()).length })),
+  );
 }

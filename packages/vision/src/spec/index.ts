@@ -78,7 +78,10 @@ export const MARKER_INNER_RATIO = 0.5;
 export const MARKER_CENTERS: readonly [Point, Point, Point, Point] = [
   { x: MARKER_MARGIN + MARKER_SIZE / 2, y: MARKER_MARGIN + MARKER_SIZE / 2 },
   { x: SCENE_WIDTH - MARKER_MARGIN - MARKER_SIZE / 2, y: MARKER_MARGIN + MARKER_SIZE / 2 },
-  { x: SCENE_WIDTH - MARKER_MARGIN - MARKER_SIZE / 2, y: SCENE_HEIGHT - MARKER_MARGIN - MARKER_SIZE / 2 },
+  {
+    x: SCENE_WIDTH - MARKER_MARGIN - MARKER_SIZE / 2,
+    y: SCENE_HEIGHT - MARKER_MARGIN - MARKER_SIZE / 2,
+  },
   { x: MARKER_MARGIN + MARKER_SIZE / 2, y: SCENE_HEIGHT - MARKER_MARGIN - MARKER_SIZE / 2 },
 ];
 
@@ -91,7 +94,8 @@ export const CODE_STRIP = {
 
 /** 16-bit signature: `10` sentinel, 10-bit session code, 4-bit checksum. */
 export function encodeSessionCode(code: number): number[] {
-  if (!Number.isInteger(code) || code < 0 || code > 1023) throw new RangeError('Session code must be 0..1023');
+  if (!Number.isInteger(code) || code < 0 || code > 1023)
+    throw new RangeError('Session code must be 0..1023');
   const bits = [1, 0];
   for (let i = 9; i >= 0; i--) bits.push((code >> i) & 1);
   const checksum = sessionChecksum(code);
@@ -143,7 +147,14 @@ function plateAt(cx: number, cy: number): BoundingBox {
   return { x: cx - 100, y: cy - 32, width: 200, height: 64 };
 }
 
-function seat(seatNo: number, cx: number, cy: number, cardCenters: readonly Point[], cardScale: number, dealer: Point): SeatLayout {
+function seat(
+  seatNo: number,
+  cx: number,
+  cy: number,
+  cardCenters: readonly Point[],
+  cardScale: number,
+  dealer: Point,
+): SeatLayout {
   const plate = plateAt(cx, cy);
   return {
     seat: seatNo,
@@ -158,12 +169,72 @@ function seat(seatNo: number, cx: number, cy: number, cardCenters: readonly Poin
 
 /** Seat 0 is the hero (face-up hole cards); seats 1–5 are opponents. */
 export const SEAT_LAYOUTS: readonly SeatLayout[] = [
-  seat(0, 800, 750, [{ x: 746, y: 640 }, { x: 854, y: 640 }], HERO_CARD_SCALE, { x: 930, y: 728 }),
-  seat(1, 290, 640, [{ x: 430, y: 640 }, { x: 496, y: 640 }], VILLAIN_CARD_SCALE, { x: 290, y: 588 }),
-  seat(2, 290, 250, [{ x: 430, y: 250 }, { x: 496, y: 250 }], VILLAIN_CARD_SCALE, { x: 290, y: 302 }),
-  seat(3, 800, 160, [{ x: 767, y: 250 }, { x: 833, y: 250 }], VILLAIN_CARD_SCALE, { x: 930, y: 160 }),
-  seat(4, 1310, 250, [{ x: 1104, y: 250 }, { x: 1170, y: 250 }], VILLAIN_CARD_SCALE, { x: 1310, y: 302 }),
-  seat(5, 1310, 640, [{ x: 1104, y: 640 }, { x: 1170, y: 640 }], VILLAIN_CARD_SCALE, { x: 1310, y: 588 }),
+  seat(
+    0,
+    800,
+    750,
+    [
+      { x: 746, y: 640 },
+      { x: 854, y: 640 },
+    ],
+    HERO_CARD_SCALE,
+    { x: 930, y: 728 },
+  ),
+  seat(
+    1,
+    290,
+    640,
+    [
+      { x: 430, y: 640 },
+      { x: 496, y: 640 },
+    ],
+    VILLAIN_CARD_SCALE,
+    { x: 290, y: 588 },
+  ),
+  seat(
+    2,
+    290,
+    250,
+    [
+      { x: 430, y: 250 },
+      { x: 496, y: 250 },
+    ],
+    VILLAIN_CARD_SCALE,
+    { x: 290, y: 302 },
+  ),
+  seat(
+    3,
+    800,
+    160,
+    [
+      { x: 767, y: 250 },
+      { x: 833, y: 250 },
+    ],
+    VILLAIN_CARD_SCALE,
+    { x: 930, y: 160 },
+  ),
+  seat(
+    4,
+    1310,
+    250,
+    [
+      { x: 1104, y: 250 },
+      { x: 1170, y: 250 },
+    ],
+    VILLAIN_CARD_SCALE,
+    { x: 1310, y: 302 },
+  ),
+  seat(
+    5,
+    1310,
+    640,
+    [
+      { x: 1104, y: 640 },
+      { x: 1170, y: 640 },
+    ],
+    VILLAIN_CARD_SCALE,
+    { x: 1310, y: 588 },
+  ),
 ];
 
 export const STACK_DIGIT_HEIGHT = 22;

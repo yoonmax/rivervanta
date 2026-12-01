@@ -1,4 +1,10 @@
-import { makeConfidence, type BoundingBox, type FrameQuality, type Point, type Quad } from '@rivervanta/shared';
+import {
+  makeConfidence,
+  type BoundingBox,
+  type FrameQuality,
+  type Point,
+  type Quad,
+} from '@rivervanta/shared';
 import {
   connectedComponents,
   histogram,
@@ -33,7 +39,14 @@ export const QUALITY_THRESHOLDS = {
 /** Computes brightness, contrast, sharpness and glare on a ≤ 320 px proxy image. */
 export function assessQuality(img: RgbaImage): FrameQuality {
   const scale = Math.min(1, 320 / Math.max(img.width, img.height));
-  const proxy = scale < 1 ? resize(img, Math.max(8, Math.round(img.width * scale)), Math.max(8, Math.round(img.height * scale))) : img;
+  const proxy =
+    scale < 1
+      ? resize(
+          img,
+          Math.max(8, Math.round(img.width * scale)),
+          Math.max(8, Math.round(img.height * scale)),
+        )
+      : img;
   const luma = toLuma(proxy);
   const { mean, std } = meanStd(luma);
   const hist = histogram(luma);
@@ -51,7 +64,8 @@ export function assessQuality(img: RgbaImage): FrameQuality {
   const sharpness = laplacianVariance(luma);
   let glare = 0;
   const d = proxy.data;
-  for (let i = 0; i < d.length; i += 4) if (d[i]! > 250 && d[i + 1]! > 250 && d[i + 2]! > 250) glare++;
+  for (let i = 0; i < d.length; i += 4)
+    if (d[i]! > 250 && d[i + 1]! > 250 && d[i + 2]! > 250) glare++;
   const glareFraction = glare / (proxy.width * proxy.height);
   const flags: FrameQuality['flags'][number][] = [];
   if (p95 < QUALITY_THRESHOLDS.dark) flags.push('dark');
@@ -111,8 +125,19 @@ function markerScore(c: Component, img: RgbaImage, threshold: number, minArea: n
   const cy = box.y + box.height / 2;
   const inner: number[] = [];
   const ring: number[] = [];
-  for (const fx of [-0.12, 0, 0.12]) for (const fy of [-0.12, 0, 0.12]) inner.push(lumaAt(img, cx + fx * box.width, cy + fy * box.height));
-  for (const [fx, fy] of [[-0.38, 0], [0.38, 0], [0, -0.38], [0, 0.38], [-0.38, -0.38], [0.38, 0.38], [-0.38, 0.38], [0.38, -0.38]] as const) {
+  for (const fx of [-0.12, 0, 0.12])
+    for (const fy of [-0.12, 0, 0.12])
+      inner.push(lumaAt(img, cx + fx * box.width, cy + fy * box.height));
+  for (const [fx, fy] of [
+    [-0.38, 0],
+    [0.38, 0],
+    [0, -0.38],
+    [0, 0.38],
+    [-0.38, -0.38],
+    [0.38, 0.38],
+    [-0.38, 0.38],
+    [0.38, -0.38],
+  ] as const) {
     ring.push(lumaAt(img, cx + fx * box.width, cy + fy * box.height));
   }
   // Contrast is judged locally (ring vs. centre) so that glare does not break detection.
@@ -128,11 +153,14 @@ function markerScore(c: Component, img: RgbaImage, threshold: number, minArea: n
  */
 export function detectMarkers(img: RgbaImage, maxSide = 640): MarkerDetection {
   const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-  const work = scale < 1 ? resize(img, Math.round(img.width * scale), Math.round(img.height * scale)) : img;
+  const work =
+    scale < 1 ? resize(img, Math.round(img.width * scale), Math.round(img.height * scale)) : img;
   const { mask, threshold } = brightMask(work);
   const minArea = Math.max(12, work.width * work.height * 0.00025);
   const comps = connectedComponents(mask, work.width, work.height, minArea);
-  const scored = comps.map((c) => ({ c, score: markerScore(c, work, threshold, minArea) })).filter((x) => x.score > 0);
+  const scored = comps
+    .map((c) => ({ c, score: markerScore(c, work, threshold, minArea) }))
+    .filter((x) => x.score > 0);
   const cands = scored.map((x) => x.c);
   const inv = 1 / scale;
   const toFull = (p: Point): Point => ({ x: p.x * inv, y: p.y * inv });
@@ -141,7 +169,10 @@ export function detectMarkers(img: RgbaImage, maxSide = 640): MarkerDetection {
     return { quad: null, candidates: cands, confidence: 0, threshold };
   }
   // Choose the 4 candidates with similar size forming the largest convex quad.
-  const pool = [...scored].sort((a, b) => b.score - a.score).slice(0, 8).map((x) => x.c);
+  const pool = [...scored]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 8)
+    .map((x) => x.c);
   let best: { quad: Quad; score: number } | null = null;
   for (let a = 0; a < pool.length; a++)
     for (let b = a + 1; b < pool.length; b++)
@@ -175,7 +206,7 @@ export interface CardCandidate {
   readonly aspect: number;
   /** Plausibility of being a single upright card (shape only). */
   readonly shapeScore: number;
-  readonly kind: 'card' | 'merged' ;
+  readonly kind: 'card' | 'merged';
 }
 
 export const CARD_ASPECT = 100 / 140;
@@ -194,7 +225,8 @@ export function detectCardCandidates(img: RgbaImage, minAreaFraction = 0.0008): 
     if (c.fill < 0.55) continue;
     const aspectErr = Math.abs(Math.log(aspect / CARD_ASPECT));
     if (aspectErr < 0.22 && c.fill > 0.62) {
-      const shapeScore = makeConfidence(1 - aspectErr * 2.5).score * Math.min(1, (c.fill - 0.55) / 0.25);
+      const shapeScore =
+        makeConfidence(1 - aspectErr * 2.5).score * Math.min(1, (c.fill - 0.55) / 0.25);
       out.push({ box: c.box, area: c.area, fill: c.fill, aspect, shapeScore, kind: 'card' });
     } else if (aspect > 1.15 && aspect < 6 && c.fill > 0.6 && c.box.height > Math.sqrt(minArea)) {
       out.push({ box: c.box, area: c.area, fill: c.fill, aspect, shapeScore: 0, kind: 'merged' });

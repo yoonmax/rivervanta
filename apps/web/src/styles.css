@@ -57,34 +57,72 @@
   animation: rv-scan 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 @keyframes rv-scan {
-  from { transform: translateY(-100%); }
-  to { transform: translateY(340%); }
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(340%);
+  }
 }
 
-.rv-fade[data-state='open'] { animation: rv-fade-in 160ms ease-out; }
-.rv-sheet[data-state='open'] { animation: rv-sheet-in 260ms var(--ease-out-quint); }
-@keyframes rv-fade-in { from { opacity: 0; } }
-@keyframes rv-sheet-in { from { opacity: 0; transform: translateY(16px); } }
+.rv-fade[data-state='open'] {
+  animation: rv-fade-in 160ms ease-out;
+}
+.rv-sheet[data-state='open'] {
+  animation: rv-sheet-in 260ms var(--ease-out-quint);
+}
+@keyframes rv-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rv-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
 @media (min-width: 640px) {
-  @keyframes rv-sheet-in { from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)); } }
+  @keyframes rv-sheet-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, calc(-50% + 8px));
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
-  .rv-scanline { display: none; }
+  .rv-scanline {
+    display: none;
+  }
 }
-html[data-reduce-motion='true'] *, html[data-reduce-motion='true'] *::before, html[data-reduce-motion='true'] *::after {
+html[data-reduce-motion='true'] *,
+html[data-reduce-motion='true'] *::before,
+html[data-reduce-motion='true'] *::after {
   animation-duration: 1ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 1ms !important;
 }
-html[data-reduce-motion='true'] .rv-scanline { display: none; }
+html[data-reduce-motion='true'] .rv-scanline {
+  display: none;
+}
 
-.pt-safe { padding-top: env(safe-area-inset-top); }
-.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
-.scrollbar-none { scrollbar-width: none; }
-.scrollbar-none::-webkit-scrollbar { display: none; }
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}

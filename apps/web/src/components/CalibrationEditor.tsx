@@ -17,7 +17,15 @@ const LABELS = ['TL', 'TR', 'BR', 'BL'];
  * Manual calibration: drag four handles onto the display's corner markers when automatic
  * detection fails (e.g. a marker is cropped). Coordinates are normalised to the frame.
  */
-export function CalibrationEditor({ quad, onChange, mediaSize }: { readonly quad: NormQuad; readonly onChange: (q: NormQuad) => void; readonly mediaSize: { width: number; height: number } }) {
+export function CalibrationEditor({
+  quad,
+  onChange,
+  mediaSize,
+}: {
+  readonly quad: NormQuad;
+  readonly onChange: (q: NormQuad) => void;
+  readonly mediaSize: { width: number; height: number };
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const dragging = useRef<number | null>(null);
   const toNorm = (e: PointerEvent): Point | null => {
@@ -31,7 +39,9 @@ export function CalibrationEditor({ quad, onChange, mediaSize }: { readonly quad
     };
   };
   const rect = ref.current?.getBoundingClientRect();
-  const fit = rect ? containRect(rect.width, rect.height, mediaSize.width, mediaSize.height) : { x: 0, y: 0, w: 1, h: 1 };
+  const fit = rect
+    ? containRect(rect.width, rect.height, mediaSize.width, mediaSize.height)
+    : { x: 0, y: 0, w: 1, h: 1 };
   return (
     <div
       ref={ref}
@@ -49,7 +59,13 @@ export function CalibrationEditor({ quad, onChange, mediaSize }: { readonly quad
     >
       {rect && (
         <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
-          <polygon points={quad.map((p) => `${fit.x + p.x * fit.w},${fit.y + p.y * fit.h}`).join(' ')} fill="rgba(242,188,99,0.08)" stroke="#F2BC63" strokeWidth={1.5} strokeDasharray="5 4" />
+          <polygon
+            points={quad.map((p) => `${fit.x + p.x * fit.w},${fit.y + p.y * fit.h}`).join(' ')}
+            fill="rgba(242,188,99,0.08)"
+            stroke="#F2BC63"
+            strokeWidth={1.5}
+            strokeDasharray="5 4"
+          />
         </svg>
       )}
       {rect &&
@@ -65,7 +81,9 @@ export function CalibrationEditor({ quad, onChange, mediaSize }: { readonly quad
             className="absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full"
             style={{ left: fit.x + p.x * fit.w, top: fit.y + p.y * fit.h }}
           >
-            <span className="grid size-6 place-items-center rounded-full border-2 border-warning bg-bg/80 font-mono text-[8px] text-warning">{LABELS[i]}</span>
+            <span className="grid size-6 place-items-center rounded-full border-2 border-warning bg-bg/80 font-mono text-[8px] text-warning">
+              {LABELS[i]}
+            </span>
           </button>
         ))}
     </div>

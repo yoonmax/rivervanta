@@ -1,0 +1,5 @@
+{
+  "$comment": "Hand-labelled face-up cards visible in two local reference screenshots (labels only; the images are not distributed). Used to measure out-of-domain precision of the recogniser.",
+  "pp1.jpeg": ["As", "Tc", "Ad", "7s", "Ts", "Ac", "8s", "8c", "3h"],
+  "pp2.jpeg": ["Qs", "Jd", "As", "5s", "3s", "Kc", "Ts", "Ac", "Td", "Ks", "Qc"]
+}

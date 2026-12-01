@@ -32,7 +32,11 @@ export interface EngineState extends SimulationState {
 export interface NewHandConfig {
   readonly seed: number;
   readonly handNumber?: number;
-  readonly players: readonly { readonly label: string; readonly stack: number; readonly isHero?: boolean }[];
+  readonly players: readonly {
+    readonly label: string;
+    readonly stack: number;
+    readonly isHero?: boolean;
+  }[];
   readonly dealerSeat: number;
   readonly smallBlind: number;
   readonly bigBlind: number;
@@ -65,7 +69,11 @@ export class IllegalActionError extends Error {
 
 const STREET_ORDER: BettingStreet[] = ['preflop', 'flop', 'turn', 'river', 'showdown'];
 
-function nextSeat(players: readonly SimulationPlayer[], from: number, pred: (p: SimulationPlayer) => boolean): number {
+function nextSeat(
+  players: readonly SimulationPlayer[],
+  from: number,
+  pred: (p: SimulationPlayer) => boolean,
+): number {
   const n = players.length;
   for (let k = 1; k <= n; k++) {
     const s = (from + k) % n;
@@ -80,9 +88,12 @@ const canAct = (p: SimulationPlayer): boolean => p.status === 'active';
 type MutablePlayer = { -readonly [K in keyof SimulationPlayer]: SimulationPlayer[K] };
 
 export function createHand(cfg: NewHandConfig): EngineState {
-  if (cfg.players.length < 2 || cfg.players.length > 6) throw new RangeError('2–6 players are supported');
-  if (!(cfg.bigBlind > 0) || !(cfg.smallBlind > 0) || cfg.smallBlind > cfg.bigBlind) throw new RangeError('Invalid blinds');
-  if (cfg.players.some((p) => !Number.isInteger(p.stack) || p.stack < 0)) throw new RangeError('Stacks must be non-negative integers');
+  if (cfg.players.length < 2 || cfg.players.length > 6)
+    throw new RangeError('2–6 players are supported');
+  if (!(cfg.bigBlind > 0) || !(cfg.smallBlind > 0) || cfg.smallBlind > cfg.bigBlind)
+    throw new RangeError('Invalid blinds');
+  if (cfg.players.some((p) => !Number.isInteger(p.stack) || p.stack < 0))
+    throw new RangeError('Stacks must be non-negative integers');
   const funded = cfg.players.filter((p) => p.stack > 0).length;
   if (funded < 2) throw new RangeError('At least two players need chips');
   const handNumber = cfg.handNumber ?? 1;
@@ -113,7 +124,15 @@ export function createHand(cfg: NewHandConfig): EngineState {
     p.committed += a;
     p.streetCommitted += a;
     if (p.stack === 0) p.status = 'all-in';
-    actions.push({ seat, street: 'preflop', type, amount: a, toAmount: p.streetCommitted, allIn: p.stack === 0, provenance: 'simulator' });
+    actions.push({
+      seat,
+      street: 'preflop',
+      type,
+      amount: a,
+      toAmount: p.streetCommitted,
+      allIn: p.stack === 0,
+      provenance: 'simulator',
+    });
   };
   post(sbSeat, cfg.smallBlind, 'post-small-blind');
   post(bbSeat, cfg.bigBlind, 'post-big-blind');
@@ -121,12 +140,10 @@ export function createHand(cfg: NewHandConfig): EngineState {
   let di = 0;
   const holeInts: number[][] = players.map(() => []);
   for (let round = 0; round < 2; round++) {
-    let s = sbSeat;
     for (let k = 0; k < players.length; k++) {
-      const seat = (s + k) % players.length;
+      const seat = (sbSeat + k) % players.length;
       if (players[seat]!.status !== 'sitting-out') holeInts[seat]!.push(deck[di++]!);
     }
-    s = sbSeat;
   }
   players.forEach((p, i) => (p.holeCards = holeInts[i]!.map(intToCard)));
 
@@ -170,7 +187,9 @@ export function legalActions(state: EngineState): LegalActions | null {
   const othersCanAct = state.players.some((o) => o.seat !== p.seat && canAct(o));
   const maxTo = p.streetCommitted + p.stack;
   const isBet = state.currentBet === 0;
-  const minTo = isBet ? Math.min(state.bigBlind, maxTo) : Math.min(state.currentBet + state.lastRaiseSize, maxTo);
+  const minTo = isBet
+    ? Math.min(state.bigBlind, maxTo)
+    : Math.min(state.currentBet + state.lastRaiseSize, maxTo);
   return {
     seat: p.seat,
     canFold: toCall > 0,
@@ -183,9 +202,15 @@ export function legalActions(state: EngineState): LegalActions | null {
   };
 }
 
-function cloneMutable(state: EngineState): { players: MutablePlayer[]; s: { -readonly [K in keyof EngineState]: EngineState[K] } } {
+function cloneMutable(state: EngineState): {
+  players: MutablePlayer[];
+  s: { -readonly [K in keyof EngineState]: EngineState[K] };
+} {
   const players = state.players.map((p) => ({ ...p })) as MutablePlayer[];
-  return { players, s: { ...state, players, actions: [...state.actions], actedLevel: [...state.actedLevel] } };
+  return {
+    players,
+    s: { ...state, players, actions: [...state.actions], actedLevel: [...state.actedLevel] },
+  };
 }
 
 export function applyAction(state: EngineState, action: PlayerAction): EngineState {
@@ -196,7 +221,15 @@ export function applyAction(state: EngineState, action: PlayerAction): EngineSta
   const street = state.street as HandAction['street'];
   const actedLevel = s.actedLevel as number[];
   const log = (type: HandAction['type'], amount: number): void => {
-    (s.actions as HandAction[]).push({ seat: p.seat, street, type, amount, toAmount: p.streetCommitted, allIn: p.stack === 0, provenance: 'simulator' });
+    (s.actions as HandAction[]).push({
+      seat: p.seat,
+      street,
+      type,
+      amount,
+      toAmount: p.streetCommitted,
+      allIn: p.stack === 0,
+      provenance: 'simulator',
+    });
   };
   const put = (amount: number): void => {
     p.stack -= amount;
@@ -223,10 +256,12 @@ export function applyAction(state: EngineState, action: PlayerAction): EngineSta
     case 'bet':
     case 'raise': {
       if (!legal.canBetOrRaise) throw new IllegalActionError('Betting is not open to this player');
-      if ((action.type === 'bet') !== legal.isBet) throw new IllegalActionError(legal.isBet ? 'Use bet, not raise' : 'Use raise, not bet');
+      if ((action.type === 'bet') !== legal.isBet)
+        throw new IllegalActionError(legal.isBet ? 'Use bet, not raise' : 'Use raise, not bet');
       const to = Math.round(action.to);
       if (to > legal.maxTo) throw new IllegalActionError(`Maximum is ${legal.maxTo}`);
-      if (to < legal.minTo && to !== legal.maxTo) throw new IllegalActionError(`Minimum is ${legal.minTo}`);
+      if (to < legal.minTo && to !== legal.maxTo)
+        throw new IllegalActionError(`Minimum is ${legal.minTo}`);
       const raiseSize = to - s.currentBet;
       put(to - p.streetCommitted);
       if (raiseSize >= s.lastRaiseSize) {
@@ -246,7 +281,9 @@ export function applyAction(state: EngineState, action: PlayerAction): EngineSta
 }
 
 function roundComplete(state: EngineState): boolean {
-  return state.players.every((p) => !canAct(p) || (p.hasActed && p.streetCommitted === state.currentBet));
+  return state.players.every(
+    (p) => !canAct(p) || (p.hasActed && p.streetCommitted === state.currentBet),
+  );
 }
 
 function dealStreet(state: EngineState): EngineState {
@@ -283,7 +320,8 @@ function settle(state: EngineState): EngineState {
     if (!roundComplete(s)) {
       // If only one player can still act and they already match the bet, the round is over.
       const actors = s.players.filter(canAct);
-      if (!(actors.length === 1 && actors[0]!.streetCommitted >= s.currentBet && live.length > 1)) return s;
+      if (!(actors.length === 1 && actors[0]!.streetCommitted >= s.currentBet && live.length > 1))
+        return s;
     }
     if (s.street === 'river') return award(s, true);
     s = dealStreet(s);
@@ -306,16 +344,25 @@ function award(state: EngineState, showdown: boolean): EngineState {
     w.stack += s.pot;
     winners.set(w.seat, { amount: s.pot, label: null });
   } else {
-    const values = new Map(live.map((p) => [p.seat, evaluateInts([...state.holeInts[p.seat]!, ...state.boardInts])]));
+    const values = new Map(
+      live.map((p) => [p.seat, evaluateInts([...state.holeInts[p.seat]!, ...state.boardInts])]),
+    );
     const levels = [...new Set(live.map((p) => p.committed))].sort((a, b) => a - b);
     let prev = 0;
     for (const level of levels) {
-      const amount = players.reduce((a, p) => a + Math.max(0, Math.min(p.committed, level) - prev), 0);
+      const amount = players.reduce(
+        (a, p) => a + Math.max(0, Math.min(p.committed, level) - prev),
+        0,
+      );
       const eligible = live.filter((p) => p.committed >= level);
       const best = Math.max(...eligible.map((p) => values.get(p.seat)!));
       const tied = eligible.filter((p) => values.get(p.seat) === best);
       // Odd chips go to the first tied player clockwise from the dealer.
-      tied.sort((a, b) => ((a.seat - state.dealerSeat + players.length - 1) % players.length) - ((b.seat - state.dealerSeat + players.length - 1) % players.length));
+      tied.sort(
+        (a, b) =>
+          ((a.seat - state.dealerSeat + players.length - 1) % players.length) -
+          ((b.seat - state.dealerSeat + players.length - 1) % players.length),
+      );
       const share = Math.floor(amount / tied.length);
       let remainder = amount - share * tied.length;
       for (const t of tied) {
@@ -323,12 +370,19 @@ function award(state: EngineState, showdown: boolean): EngineState {
         if (remainder > 0) remainder--;
         t.stack += add;
         const prevW = winners.get(t.seat);
-        winners.set(t.seat, { amount: (prevW?.amount ?? 0) + add, label: describeHandValue(values.get(t.seat)!) });
+        winners.set(t.seat, {
+          amount: (prevW?.amount ?? 0) + add,
+          label: describeHandValue(values.get(t.seat)!),
+        });
       }
       prev = level;
     }
   }
-  s.winners = [...winners.entries()].map(([seat, w]) => ({ seat, amount: w.amount, handLabel: w.label }));
+  s.winners = [...winners.entries()].map(([seat, w]) => ({
+    seat,
+    amount: w.amount,
+    handLabel: w.label,
+  }));
   s.isComplete = true;
   s.toAct = null;
   if (showdown) s.street = 'showdown';
@@ -358,7 +412,10 @@ export function heuristicDecision(state: EngineState, seed = 0): HeuristicDecisi
   const eq = calculateEquity({
     players: [
       { label: 'me', kind: 'hand', cards: state.holeInts[me.seat]! },
-      ...Array.from({ length: Math.max(1, opponents) }, (_, i) => ({ label: `opp${i}`, kind: 'random' as const })),
+      ...Array.from({ length: Math.max(1, opponents) }, (_, i) => ({
+        label: `opp${i}`,
+        kind: 'random' as const,
+      })),
     ],
     board: state.boardInts,
     mode: 'monte-carlo',
@@ -370,19 +427,28 @@ export function heuristicDecision(state: EngineState, seed = 0): HeuristicDecisi
   const required = legal.callAmount > 0 ? legal.callAmount / (pot + legal.callAmount) : 0;
   const strongShare = 1 / (opponents + 1) + 0.25;
   const sizeTo = (fraction: number): number => {
-    const target = legal.isBet ? Math.round(pot * fraction) : Math.round(state.currentBet + (pot + legal.callAmount) * fraction);
+    const target = legal.isBet
+      ? Math.round(pot * fraction)
+      : Math.round(state.currentBet + (pot + legal.callAmount) * fraction);
     return Math.min(legal.maxTo, Math.max(legal.minTo, target));
   };
   if (legal.canCheck) {
     if (legal.canBetOrRaise && (eq > strongShare || rng.next() < 0.08)) {
-      return { action: legal.isBet ? { type: 'bet', to: sizeTo(0.66) } : { type: 'raise', to: sizeTo(0.66) }, equity: eq, reason: eq > strongShare ? 'value bet' : 'occasional bluff' };
+      return {
+        action: legal.isBet
+          ? { type: 'bet', to: sizeTo(0.66) }
+          : { type: 'raise', to: sizeTo(0.66) },
+        equity: eq,
+        reason: eq > strongShare ? 'value bet' : 'occasional bluff',
+      };
     }
     return { action: { type: 'check' }, equity: eq, reason: 'check' };
   }
   if (legal.canBetOrRaise && eq > strongShare + 0.15) {
     return { action: { type: 'raise', to: sizeTo(0.8) }, equity: eq, reason: 'strong hand raise' };
   }
-  if (eq >= required + 0.03 || rng.next() < 0.04) return { action: { type: 'call' }, equity: eq, reason: 'pot odds call' };
+  if (eq >= required + 0.03 || rng.next() < 0.04)
+    return { action: { type: 'call' }, equity: eq, reason: 'pot odds call' };
   return { action: { type: 'fold' }, equity: eq, reason: 'insufficient equity' };
 }
 

@@ -8,7 +8,13 @@ export const CardSchema = z.object({
   suit: z.enum(CARD_SUITS),
 });
 
-export const ProvenanceSchema = z.enum(['observed', 'inferred', 'simulator', 'user-corrected', 'unknown']);
+export const ProvenanceSchema = z.enum([
+  'observed',
+  'inferred',
+  'simulator',
+  'user-corrected',
+  'unknown',
+]);
 
 export const ConfidenceSchema = z.object({
   score: z.number().min(0).max(1),

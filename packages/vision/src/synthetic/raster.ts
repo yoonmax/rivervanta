@@ -15,7 +15,15 @@ const SAMPLES: readonly [number, number][] = [
   [0.75, 0.75],
 ];
 
-function insideRoundRect(px: number, py: number, x: number, y: number, w: number, h: number, r: number): boolean {
+function insideRoundRect(
+  px: number,
+  py: number,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): boolean {
   if (px < x || py < y || px > x + w || py > y + h) return false;
   const rr = Math.min(r, w / 2, h / 2);
   if (rr <= 0) return true;
@@ -39,7 +47,14 @@ function insidePoly(px: number, py: number, pts: readonly number[]): boolean {
   return inside;
 }
 
-function distToSegmentSq(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
+function distToSegmentSq(
+  px: number,
+  py: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+): number {
   const dx = bx - ax;
   const dy = by - ay;
   const len = dx * dx + dy * dy;
@@ -86,7 +101,15 @@ function makeTest(p: Primitive): ((x: number, y: number) => boolean) | null {
       const hw = p.width / 2;
       return (x, y) =>
         insideRoundRect(x, y, p.x - hw, p.y - hw, p.w + 2 * hw, p.h + 2 * hw, p.r + hw) &&
-        !insideRoundRect(x, y, p.x + hw, p.y + hw, p.w - 2 * hw, p.h - 2 * hw, Math.max(0, p.r - hw));
+        !insideRoundRect(
+          x,
+          y,
+          p.x + hw,
+          p.y + hw,
+          p.w - 2 * hw,
+          p.h - 2 * hw,
+          Math.max(0, p.r - hw),
+        );
     }
     case 'circle':
       return (x, y) => (x - p.cx) ** 2 + (y - p.cy) ** 2 <= p.r * p.r;
@@ -97,7 +120,8 @@ function makeTest(p: Primitive): ((x: number, y: number) => boolean) | null {
       const pts = p.pts;
       return (x, y) => {
         for (let i = 0; i + 3 < pts.length; i += 2) {
-          if (distToSegmentSq(x, y, pts[i]!, pts[i + 1]!, pts[i + 2]!, pts[i + 3]!) <= r2) return true;
+          if (distToSegmentSq(x, y, pts[i]!, pts[i + 1]!, pts[i + 2]!, pts[i + 3]!) <= r2)
+            return true;
         }
         return pts.length === 2 && (x - pts[0]!) ** 2 + (y - pts[1]!) ** 2 <= r2;
       };
@@ -149,7 +173,8 @@ export function rasterize(
     for (let py = y0; py <= y1; py++) {
       for (let px = x0; px <= x1; px++) {
         let cov = 0;
-        for (const [sx, sy] of SAMPLES) if (test((px + sx) * inv + offsetX, (py + sy) * inv + offsetY)) cov++;
+        for (const [sx, sy] of SAMPLES)
+          if (test((px + sx) * inv + offsetX, (py + sy) * inv + offsetY)) cov++;
         if (cov === 0) continue;
         const a = cov / 4;
         const i = (py * width + px) * 4;

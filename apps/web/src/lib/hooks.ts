@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { SessionRecord } from './db';
 
-export function useSessions(limit = 100): { sessions: SessionRecord[] | null; reload: () => void; error: string | null } {
+export function useSessions(limit = 100): {
+  sessions: SessionRecord[] | null;
+  reload: () => void;
+  error: string | null;
+} {
   const [sessions, setSessions] = useState<SessionRecord[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);

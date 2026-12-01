@@ -10,7 +10,8 @@ export function toLuma(img: RgbaImage): GrayImage {
   const out = createGray(img.width, img.height);
   const d = img.data;
   const o = out.data;
-  for (let i = 0, j = 0; j < o.length; i += 4, j++) o[j] = 0.299 * d[i]! + 0.587 * d[i + 1]! + 0.114 * d[i + 2]!;
+  for (let i = 0, j = 0; j < o.length; i += 4, j++)
+    o[j] = 0.299 * d[i]! + 0.587 * d[i + 1]! + 0.114 * d[i + 2]!;
   return out;
 }
 
@@ -27,7 +28,13 @@ export function minChannel(img: RgbaImage): GrayImage {
 /* Resampling                                                          */
 /* ------------------------------------------------------------------ */
 
-export function sampleBilinear(img: RgbaImage, x: number, y: number, out: number[] | Float32Array, offset = 0): void {
+export function sampleBilinear(
+  img: RgbaImage,
+  x: number,
+  y: number,
+  out: number[] | Float32Array,
+  offset = 0,
+): void {
   const w = img.width;
   const h = img.height;
   const xf = Math.min(Math.max(x - 0.5, 0), w - 1);
@@ -101,14 +108,24 @@ export function resize(img: RgbaImage, width: number, height: number): RgbaImage
 }
 
 /** Crops (and resamples) a box into a `width × height` image. */
-export function cropResize(img: RgbaImage, box: BoundingBox, width: number, height: number): RgbaImage {
+export function cropResize(
+  img: RgbaImage,
+  box: BoundingBox,
+  width: number,
+  height: number,
+): RgbaImage {
   const out = createRgba(width, height);
   const o = out.data;
   const px = [0, 0, 0];
   // Pre-blur proportional to the downscale factor reduces aliasing for small crops.
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      sampleBilinear(img, box.x + ((x + 0.5) / width) * box.width, box.y + ((y + 0.5) / height) * box.height, px);
+      sampleBilinear(
+        img,
+        box.x + ((x + 0.5) / width) * box.width,
+        box.y + ((y + 0.5) / height) * box.height,
+        px,
+      );
       const k = (y * width + x) * 4;
       o[k] = px[0]!;
       o[k + 1] = px[1]!;
@@ -205,7 +222,12 @@ export interface Component {
 }
 
 /** 4-connected components of a binary mask using an explicit stack (no recursion). */
-export function connectedComponents(mask: Uint8Array, width: number, height: number, minArea = 1): Component[] {
+export function connectedComponents(
+  mask: Uint8Array,
+  width: number,
+  height: number,
+  minArea = 1,
+): Component[] {
   const labels = new Int32Array(width * height);
   const stack = new Int32Array(width * height);
   const comps: Component[] = [];
@@ -292,7 +314,8 @@ function solve(A: number[][], b: number[]): number[] | null {
 
 /** Homography H mapping src[i] → dst[i] (four correspondences, DLT with h33 = 1). */
 export function computeHomography(src: readonly Point[], dst: readonly Point[]): Mat3 | null {
-  if (src.length !== 4 || dst.length !== 4) throw new RangeError('Exactly four correspondences required');
+  if (src.length !== 4 || dst.length !== 4)
+    throw new RangeError('Exactly four correspondences required');
   const A: number[][] = [];
   const b: number[] = [];
   for (let i = 0; i < 4; i++) {
@@ -402,7 +425,9 @@ export function isConvexQuad(q: Quad): boolean {
 export function orderQuad(points: readonly Point[]): Quad {
   const cx = points.reduce((s, p) => s + p.x, 0) / points.length;
   const cy = points.reduce((s, p) => s + p.y, 0) / points.length;
-  const sorted = [...points].sort((p, q) => Math.atan2(p.y - cy, p.x - cx) - Math.atan2(q.y - cy, q.x - cx));
+  const sorted = [...points].sort(
+    (p, q) => Math.atan2(p.y - cy, p.x - cx) - Math.atan2(q.y - cy, q.x - cx),
+  );
   // atan2 order from −π: TL (−3π/4), TR (−π/4), BR (π/4), BL (3π/4)
   return [sorted[0]!, sorted[1]!, sorted[2]!, sorted[3]!];
 }

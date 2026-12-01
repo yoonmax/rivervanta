@@ -20,13 +20,18 @@ export interface DrawAnalysis {
   readonly outsByCategory: readonly { category: HandCategory; cards: readonly number[] }[];
 }
 
-export function analyseDraws(hole: readonly number[], board: readonly number[], dead: readonly number[] = []): DrawAnalysis {
+export function analyseDraws(
+  hole: readonly number[],
+  board: readonly number[],
+  dead: readonly number[] = [],
+): DrawAnalysis {
   if (hole.length !== 2) throw new RangeError('Draw analysis requires exactly two hole cards');
   if (board.length !== 3 && board.length !== 4) {
     throw new RangeError('Draw analysis requires a flop (3) or turn (4) board');
   }
   const known = new Set([...hole, ...board, ...dead]);
-  if (known.size !== hole.length + board.length + dead.length) throw new RangeError('Duplicate cards');
+  if (known.size !== hole.length + board.length + dead.length)
+    throw new RangeError('Duplicate cards');
   const unseenCards: number[] = [];
   for (let c = 0; c < 52; c++) if (!known.has(c)) unseenCards.push(c);
   const base = [...hole, ...board];
@@ -69,7 +74,10 @@ export function analyseDraws(hole: readonly number[], board: readonly number[], 
     outs,
     unseen: unseenCards.length,
     nextCardImproveProbability: outs.length / unseenCards.length,
-    riverDistribution: HAND_CATEGORIES.map((category, i) => ({ category, probability: dist[i]! / total })),
+    riverDistribution: HAND_CATEGORIES.map((category, i) => ({
+      category,
+      probability: dist[i]! / total,
+    })),
     riverImproveProbability: improve / total,
     outsByCategory: [...byCat.entries()]
       .sort((a, b) => b[0] - a[0])

@@ -7,23 +7,31 @@ export interface Capability {
   readonly required?: boolean;
 }
 
-const SIMD_PROBE = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]);
+const SIMD_PROBE = new Uint8Array([
+  0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15,
+  253, 98, 11,
+]);
 
 export async function detectCapabilities(): Promise<Capability[]> {
-  const nav = navigator as Navigator & { deviceMemory?: number; gpu?: { requestAdapter: () => Promise<unknown> } };
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    gpu?: { requestAdapter: () => Promise<unknown> };
+  };
   let webgpu: boolean | null = false;
   let webgpuDetail = 'navigator.gpu not exposed';
   if (nav.gpu) {
     try {
       const adapter = await nav.gpu.requestAdapter();
       webgpu = !!adapter;
-      webgpuDetail = adapter ? 'Adapter available (not used for inference — see Diagnostics notes)' : 'No adapter returned';
+      webgpuDetail = adapter
+        ? 'Adapter available (not used for inference — see Diagnostics notes)'
+        : 'No adapter returned';
     } catch (e) {
       webgpu = false;
       webgpuDetail = String(e);
     }
   }
-  let simd = false;
+  let simd: boolean;
   try {
     simd = typeof WebAssembly !== 'undefined' && WebAssembly.validate(SIMD_PROBE);
   } catch {
@@ -31,16 +39,47 @@ export async function detectCapabilities(): Promise<Capability[]> {
   }
   const estimate = await navigator.storage?.estimate?.().catch(() => undefined);
   const persisted = await navigator.storage?.persisted?.().catch(() => undefined);
-  const vf = typeof HTMLVideoElement !== 'undefined' && 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+  const vf =
+    typeof HTMLVideoElement !== 'undefined' &&
+    'requestVideoFrameCallback' in HTMLVideoElement.prototype;
   return [
-    { id: 'secure', label: 'Secure context (HTTPS)', available: window.isSecureContext, required: true },
-    { id: 'camera', label: 'MediaDevices.getUserMedia', available: !!navigator.mediaDevices?.getUserMedia, required: true },
-    { id: 'worker', label: 'Web Workers', available: typeof Worker !== 'undefined', required: true },
+    {
+      id: 'secure',
+      label: 'Secure context (HTTPS)',
+      available: window.isSecureContext,
+      required: true,
+    },
+    {
+      id: 'camera',
+      label: 'MediaDevices.getUserMedia',
+      available: !!navigator.mediaDevices?.getUserMedia,
+      required: true,
+    },
+    {
+      id: 'worker',
+      label: 'Web Workers',
+      available: typeof Worker !== 'undefined',
+      required: true,
+    },
     { id: 'wasm', label: 'WebAssembly', available: typeof WebAssembly !== 'undefined' },
     { id: 'simd', label: 'WebAssembly SIMD', available: simd },
-    { id: 'offscreen', label: 'OffscreenCanvas', available: typeof OffscreenCanvas !== 'undefined', detail: 'Fallback: main-thread canvas readback' },
-    { id: 'bitmap', label: 'createImageBitmap', available: typeof createImageBitmap === 'function' },
-    { id: 'rvfc', label: 'requestVideoFrameCallback', available: vf, detail: vf ? undefined : 'Fallback: requestAnimationFrame sampling' },
+    {
+      id: 'offscreen',
+      label: 'OffscreenCanvas',
+      available: typeof OffscreenCanvas !== 'undefined',
+      detail: 'Fallback: main-thread canvas readback',
+    },
+    {
+      id: 'bitmap',
+      label: 'createImageBitmap',
+      available: typeof createImageBitmap === 'function',
+    },
+    {
+      id: 'rvfc',
+      label: 'requestVideoFrameCallback',
+      available: vf,
+      detail: vf ? undefined : 'Fallback: requestAnimationFrame sampling',
+    },
     { id: 'webgpu', label: 'WebGPU', available: webgpu, detail: webgpuDetail },
     { id: 'idb', label: 'IndexedDB', available: typeof indexedDB !== 'undefined', required: true },
     { id: 'cache', label: 'Cache Storage', available: typeof caches !== 'undefined' },
@@ -49,10 +88,22 @@ export async function detectCapabilities(): Promise<Capability[]> {
       id: 'storage',
       label: 'Storage quota',
       available: estimate ? true : null,
-      detail: estimate ? `${formatBytes(estimate.usage ?? 0)} used of ${formatBytes(estimate.quota ?? 0)}${persisted ? ' · persistent' : ''}` : 'Not reported',
+      detail: estimate
+        ? `${formatBytes(estimate.usage ?? 0)} used of ${formatBytes(estimate.quota ?? 0)}${persisted ? ' · persistent' : ''}`
+        : 'Not reported',
     },
-    { id: 'cores', label: 'Logical CPU cores', available: null, detail: String(navigator.hardwareConcurrency ?? 'unknown') },
-    { id: 'memory', label: 'Device memory (approx.)', available: null, detail: nav.deviceMemory ? `${nav.deviceMemory} GB` : 'Not reported by this browser' },
+    {
+      id: 'cores',
+      label: 'Logical CPU cores',
+      available: null,
+      detail: String(navigator.hardwareConcurrency ?? 'unknown'),
+    },
+    {
+      id: 'memory',
+      label: 'Device memory (approx.)',
+      available: null,
+      detail: nav.deviceMemory ? `${nav.deviceMemory} GB` : 'Not reported by this browser',
+    },
   ];
 }
 

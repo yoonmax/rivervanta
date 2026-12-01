@@ -5,7 +5,10 @@ import { rasterize } from './raster';
 import { buildScene, type SceneState } from './scene';
 
 /** Deterministic random controlled scene with its ground truth (original synthetic data). */
-export function randomScene(seed: number, boardCount = 5): { scene: SceneState; truth: Map<string, Card> } {
+export function randomScene(
+  seed: number,
+  boardCount = 5,
+): { scene: SceneState; truth: Map<string, Card> } {
   const rng = createRng(seed);
   const deck = shuffleInPlace(fullDeck(), rng);
   const truth = new Map<string, Card>();

@@ -93,7 +93,12 @@ function boxToFrame(box: BoundingBox, H: Mat3, s: number): { quad: Quad; box: Bo
   const ys = pts.map((p) => p.y);
   return {
     quad: [pts[0]!, pts[1]!, pts[2]!, pts[3]!],
-    box: { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) },
+    box: {
+      x: Math.min(...xs),
+      y: Math.min(...ys),
+      width: Math.max(...xs) - Math.min(...xs),
+      height: Math.max(...ys) - Math.min(...ys),
+    },
   };
 }
 
@@ -101,10 +106,16 @@ function alternativesOf(c: CardClassification): CardAlternative[] {
   const combos: CardAlternative[] = [];
   CARD_RANKS.forEach((rank, ri) =>
     CARD_SUITS.forEach((suit, si) => {
-      combos.push({ card: { rank, suit }, score: Math.max(0, c.rankScores[ri]!) * Math.max(0, c.suitScores[si]!) });
+      combos.push({
+        card: { rank, suit },
+        score: Math.max(0, c.rankScores[ri]!) * Math.max(0, c.suitScores[si]!),
+      });
     }),
   );
-  return combos.sort((a, b) => b.score - a.score).slice(0, 3).map((a) => ({ ...a, score: Math.round(a.score * 1000) / 1000 }));
+  return combos
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((a) => ({ ...a, score: Math.round(a.score * 1000) / 1000 }));
 }
 
 function toObservation(
@@ -135,7 +146,11 @@ function toObservation(
   };
 }
 
-function emptySlot(slot: SlotId, status: CardObservation['status'] = 'not-visible', score = 0.9): CardObservation {
+function emptySlot(
+  slot: SlotId,
+  status: CardObservation['status'] = 'not-visible',
+  score = 0.9,
+): CardObservation {
   return { slot, card: null, status, confidence: makeConfidence(score), provenance: 'observed' };
 }
 
@@ -167,12 +182,24 @@ export async function recognizeFrame(
       source: meta.source,
       inputSize: { width: img.width, height: img.height },
       quality: { brightness: 0, contrast: 0, sharpness: 0, glareFraction: 0, flags: [] },
-      screen: { status: 'not-found', quad: null, confidence: NO_CONFIDENCE, controlledScene: false, sessionCode: null },
+      screen: {
+        status: 'not-found',
+        quad: null,
+        confidence: NO_CONFIDENCE,
+        controlledScene: false,
+        sessionCode: null,
+      },
       detections: [],
       cards: [],
       table: null,
       status: 'unsupported',
-      issues: [{ code: 'missing-input', severity: 'error', message: 'Frame is too small to analyse (minimum 64 × 64).' }],
+      issues: [
+        {
+          code: 'missing-input',
+          severity: 'error',
+          message: 'Frame is too small to analyse (minimum 64 × 64).',
+        },
+      ],
       timings: { total: 0 },
       classifier: classifier.kind,
       debug: { rectified: null, homography: null },
@@ -191,11 +218,18 @@ export async function recognizeFrame(
 
   // Stage 3 — screen detection.
   let quad: Quad | null = null;
-  let screen: ScreenEstimate = { status: 'not-found', quad: null, confidence: NO_CONFIDENCE, controlledScene: false, sessionCode: null };
+  let screen: ScreenEstimate = {
+    status: 'not-found',
+    quad: null,
+    confidence: NO_CONFIDENCE,
+    controlledScene: false,
+    sessionCode: null,
+  };
   if (!options.disableScreenDetection) {
     const markers = detectMarkers(img);
     for (const c of markers.candidates) {
-      const scaleBack = Math.max(img.width, img.height) > 640 ? Math.max(img.width, img.height) / 640 : 1;
+      const scaleBack =
+        Math.max(img.width, img.height) > 640 ? Math.max(img.width, img.height) / 640 : 1;
       detections.push({
         id: `marker-${c.id}`,
         kind: 'marker',
@@ -206,10 +240,22 @@ export async function recognizeFrame(
     }
     if (markers.quad) {
       quad = markers.quad;
-      screen = { status: 'detected', quad, confidence: makeConfidence(markers.confidence), controlledScene: false, sessionCode: null };
+      screen = {
+        status: 'detected',
+        quad,
+        confidence: makeConfidence(markers.confidence),
+        controlledScene: false,
+        sessionCode: null,
+      };
     } else if (options.manualQuad) {
       quad = options.manualQuad;
-      screen = { status: 'manual', quad, confidence: makeConfidence(0.6), controlledScene: false, sessionCode: null };
+      screen = {
+        status: 'manual',
+        quad,
+        confidence: makeConfidence(0.6),
+        controlledScene: false,
+        sessionCode: null,
+      };
     }
   } else {
     screen = { ...screen, status: 'not-required' };
@@ -223,7 +269,13 @@ export async function recognizeFrame(
     if (H) {
       const S: Mat3 = [1 / s, 0, 0, 0, 1 / s, 0, 0, 0, 1];
       const M = multiply(H, S);
-      rect = warpPerspective(img, M, Math.round(SCENE_WIDTH * s), Math.round(SCENE_HEIGHT * s), [9, 12, 18]);
+      rect = warpPerspective(
+        img,
+        M,
+        Math.round(SCENE_WIDTH * s),
+        Math.round(SCENE_HEIGHT * s),
+        [9, 12, 18],
+      );
     }
   }
   mark('rectify');
@@ -237,7 +289,8 @@ export async function recognizeFrame(
       issues.push({
         code: 'inconsistent-observation',
         severity: 'info',
-        message: 'Display signature not decoded: scene is not verified as the controlled simulator.',
+        message:
+          'Display signature not decoded: scene is not verified as the controlled simulator.',
       });
     }
   }
@@ -248,12 +301,22 @@ export async function recognizeFrame(
   const cardCands = candidates.filter((c) => c.kind === 'card');
   for (const m of candidates.filter((c) => c.kind === 'merged')) {
     const fb = rect && H ? boxToFrame(m.box, H, s) : { box: m.box, quad: undefined };
-    detections.push({ id: `merged-${m.box.x}-${m.box.y}`, kind: 'card', box: fb.box, ...(fb.quad ? { quad: fb.quad } : {}), label: 'unresolved region', confidence: makeConfidence(0.2) });
+    detections.push({
+      id: `merged-${m.box.x}-${m.box.y}`,
+      kind: 'card',
+      box: fb.box,
+      ...(fb.quad ? { quad: fb.quad } : {}),
+      label: 'unresolved region',
+      confidence: makeConfidence(0.2),
+    });
   }
   mark('detect');
 
   // Stage 5 — classification.
-  const classes = await classifier.classify(detectImg, cardCands.map((c) => c.box));
+  const classes = await classifier.classify(
+    detectImg,
+    cardCands.map((c) => c.box),
+  );
   mark('classify');
 
   // Slot association.
@@ -262,7 +325,10 @@ export async function recognizeFrame(
     BOARD_SLOTS.forEach((b, i) => slotBoxes.push({ slot: `board:${i}`, box: scaleBox(b, s) }));
     for (const seat of SEAT_LAYOUTS) {
       seat.cards.forEach((b, i) =>
-        slotBoxes.push({ slot: seat.seat === 0 ? `hero:${i}` : `seat:${seat.seat}:${i}`, box: scaleBox(b, s) }),
+        slotBoxes.push({
+          slot: seat.seat === 0 ? `hero:${i}` : `seat:${seat.seat}:${i}`,
+          box: scaleBox(b, s),
+        }),
       );
     }
   }
@@ -299,7 +365,14 @@ export async function recognizeFrame(
     const pot = readDigits(img, H, POT_REGION, potFrame.box);
     if (pot.value !== null) {
       const fb = potFrame;
-      detections.push({ id: 'pot', kind: 'numeric', box: fb.box, quad: fb.quad, label: `pot ${pot.text}`, confidence: pot.confidence });
+      detections.push({
+        id: 'pot',
+        kind: 'numeric',
+        box: fb.box,
+        quad: fb.quad,
+        label: `pot ${pot.text}`,
+        confidence: pot.confidence,
+      });
     }
     mark('ocr');
 
@@ -307,20 +380,38 @@ export async function recognizeFrame(
     const board = BOARD_SLOTS.map((_, i) => bySlot.get(`board:${i}`) ?? emptySlot(`board:${i}`));
     const players: PlayerObservation[] = SEAT_LAYOUTS.map((layout) => {
       const st = readSeatStatus(rect!, layout.statusStrip, layout.plate, s);
-      const stack = st.status === 'empty' ? null : readDigits(img, H!, layout.stackRegion, boxToFrame(scaleBox(layout.stackRegion, s), H!, s).box);
+      const stack =
+        st.status === 'empty'
+          ? null
+          : readDigits(
+              img,
+              H!,
+              layout.stackRegion,
+              boxToFrame(scaleBox(layout.stackRegion, s), H!, s).box,
+            );
       const holeCards = layout.cards.map((box, i) => {
         const slot: SlotId = layout.seat === 0 ? `hero:${i}` : `seat:${layout.seat}:${i}`;
         const seen = bySlot.get(slot);
         if (seen) return seen;
         const back = cardBackEvidence(rect!, box, s);
-        return back > 0.035 ? emptySlot(slot, 'face-down', Math.min(1, back * 12)) : emptySlot(slot, 'not-visible', 0.8);
+        return back > 0.035
+          ? emptySlot(slot, 'face-down', Math.min(1, back * 12))
+          : emptySlot(slot, 'not-visible', 0.8);
       });
       return {
         seat: layout.seat,
         isHero: layout.seat === 0,
         status: st.status,
         statusProvenance: 'observed',
-        stack: stack && stack.value !== null ? { value: stack.value, text: stack.text, confidence: stack.confidence, provenance: 'observed' } : null,
+        stack:
+          stack && stack.value !== null
+            ? {
+                value: stack.value,
+                text: stack.text,
+                confidence: stack.confidence,
+                provenance: 'observed',
+              }
+            : null,
         bet: null,
         holeCards,
         isDealer: null,
@@ -332,9 +423,16 @@ export async function recognizeFrame(
       variant: screen.controlledScene
         ? { value: 'nlhe', provenance: 'inferred', confidence: makeConfidence(0.95) }
         : { value: 'unknown', provenance: 'unknown', confidence: NO_CONFIDENCE },
-      street: { value: street, provenance: street === 'unknown' ? 'unknown' : 'inferred', confidence: makeConfidence(street === 'unknown' ? 0 : 0.9) },
+      street: {
+        value: street,
+        provenance: street === 'unknown' ? 'unknown' : 'inferred',
+        confidence: makeConfidence(street === 'unknown' ? 0 : 0.9),
+      },
       board,
-      pot: pot.value !== null ? { value: pot.value, text: pot.text, confidence: pot.confidence, provenance: 'observed' } : null,
+      pot:
+        pot.value !== null
+          ? { value: pot.value, text: pot.text, confidence: pot.confidence, provenance: 'observed' }
+          : null,
       players,
       heroSeat: 0,
     };
@@ -348,11 +446,19 @@ export async function recognizeFrame(
     const tableIssues = validateTable(table);
     issues.push(...tableIssues);
     if (tableIssues.some((i) => i.code === 'duplicate-card')) {
-      const fixed = new Map(demoteConflicts([...table.board, ...table.players.flatMap((p) => p.holeCards)], tableIssues).map((c) => [c.slot, c]));
+      const fixed = new Map(
+        demoteConflicts(
+          [...table.board, ...table.players.flatMap((p) => p.holeCards)],
+          tableIssues,
+        ).map((c) => [c.slot, c]),
+      );
       table = {
         ...table,
         board: table.board.map((b) => fixed.get(b.slot) ?? b),
-        players: table.players.map((p) => ({ ...p, holeCards: p.holeCards.map((h) => fixed.get(h.slot) ?? h) })),
+        players: table.players.map((p) => ({
+          ...p,
+          holeCards: p.holeCards.map((h) => fixed.get(h.slot) ?? h),
+        })),
       };
       cards = observations.map((o) => fixed.get(o.slot) ?? o);
     }
@@ -367,10 +473,17 @@ export async function recognizeFrame(
 
   // Stage 7 — overall status.
   const identified = cards.filter((c) => c.status === 'identified');
-  const meanConf = identified.length ? identified.reduce((a, c) => a + c.confidence.score, 0) / identified.length : 0;
+  const meanConf = identified.length
+    ? identified.reduce((a, c) => a + c.confidence.score, 0) / identified.length
+    : 0;
   let status: RecognitionStatus;
   if (!quad) status = 'no-scene';
-  else if (issues.some((i) => i.severity === 'error') || cards.some((c) => c.status === 'unidentified') || (identified.length > 0 && meanConf < 0.6) || !screen.controlledScene) {
+  else if (
+    issues.some((i) => i.severity === 'error') ||
+    cards.some((c) => c.status === 'unidentified') ||
+    (identified.length > 0 && meanConf < 0.6) ||
+    !screen.controlledScene
+  ) {
     status = 'low-confidence';
   } else status = 'ok';
   if (quality.flags.length > 0 && status === 'ok' && meanConf < 0.75) status = 'low-confidence';
@@ -399,6 +512,7 @@ export async function recognizeFrame(
 function multiply(a: Mat3, b: Mat3): Mat3 {
   const r = new Array<number>(9).fill(0);
   for (let i = 0; i < 3; i++)
-    for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) r[i * 3 + j]! += a[i * 3 + k]! * b[k * 3 + j]!;
+    for (let j = 0; j < 3; j++)
+      for (let k = 0; k < 3; k++) r[i * 3 + j]! += a[i * 3 + k]! * b[k * 3 + j]!;
   return r as Mat3;
 }
