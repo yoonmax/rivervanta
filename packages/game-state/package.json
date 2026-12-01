@@ -12,5 +12,6 @@
   "dependencies": {
     "@rivervanta/poker": "workspace:*",
     "@rivervanta/shared": "workspace:*"
-  }
+  },
+  "sideEffects": false
 }

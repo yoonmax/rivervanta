@@ -13,5 +13,6 @@
   },
   "dependencies": {
     "@rivervanta/shared": "workspace:*"
-  }
+  },
+  "sideEffects": false
 }

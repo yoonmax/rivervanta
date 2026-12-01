@@ -14,5 +14,6 @@
   "dependencies": {
     "@rivervanta/game-state": "workspace:*",
     "@rivervanta/shared": "workspace:*"
-  }
+  },
+  "sideEffects": false
 }

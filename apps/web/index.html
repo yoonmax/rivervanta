@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>RiverVanta — computer vision poker intelligence</title>
+    <meta name="description" content="RiverVanta is a local-first computer vision and poker analysis research platform: camera-based card recognition, retrospective hand review and a controlled Hold'em simulation lab." />
+    <meta name="theme-color" content="#090C12" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="RiverVanta" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="RiverVanta" />
+    <meta property="og:description" content="A new dimension of poker intelligence. Local-first computer vision and poker analytics." />
+    <meta property="og:image" content="/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      html,body{background:#090C12;margin:0}
+      #splash{position:fixed;inset:0;display:grid;place-items:center;background:#090C12;transition:opacity .3s ease}
+      #splash svg{width:56px;height:56px}
+      @media (prefers-reduced-motion:no-preference){#splash svg{animation:rv-in .9s cubic-bezier(.22,1,.36,1) both}}
+      @keyframes rv-in{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+    </style>
+  </head>
+  <body>
+    <div id="splash" aria-hidden="true">
+      <svg viewBox="0 0 100 100"><defs><linearGradient id="sg" x1="20" y1="10" x2="66" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#DCE6FF"/><stop offset=".5" stop-color="#9DB5FD"/><stop offset="1" stop-color="#567EF4"/></linearGradient></defs><path d="M10 13 L50 87 L90 13 H70 L50 52 L30 13 Z" fill="url(#sg)"/><path d="M37 13 H63 L50 38 Z" fill="url(#sg)"/></svg>
+    </div>
+    <div id="root"></div>
+    <noscript>RiverVanta requires JavaScript.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
