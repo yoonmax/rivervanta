@@ -1,0 +1,762 @@
+{
+  "label": "before58",
+  "date": "2026-12-01T23:43:50.414Z",
+  "sources": {
+    "img_0043": {
+      "source": "IMG_0043.MOV",
+      "capture": "physical camera (iPhone) filming another phone running a third-party poker app; 1080x1920 HEVC, 30 fps",
+      "frames": 31,
+      "labelledCards": 132,
+      "cardRecall": 0.9166666666666666,
+      "cardPrecision": 0.9918032786885246,
+      "reported": 122,
+      "boardExact": 0.7,
+      "boardFrames": 20,
+      "heroExact": 0.96,
+      "heroFrames": 25,
+      "potExact": 0,
+      "meanLatencyMs": 75.04139235483872,
+      "perFrame": [
+        {
+          "t": 1.5,
+          "truth": ["Qh", "9c", "2h", "3s"],
+          "got": ["Qh", "9c", "2h", "3s"],
+          "board": ["Qh", "9c", "2h", "3s"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 4.5,
+          "truth": ["Qh", "9c", "2h", "3s"],
+          "got": ["Qh", "9c", "2h", "3s"],
+          "board": ["Qh", "9c", "2h", "3s"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 7.5,
+          "truth": ["Qh", "9c", "2h", "3s"],
+          "got": ["Qh", "9c", "2h", "3s"],
+          "board": ["Qh", "9c", "2h", "3s"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 10.5,
+          "truth": ["Qh", "9c", "2h", "3s"],
+          "got": ["Qh", "9c", "2h", "3s"],
+          "board": ["Qh", "9c", "2h", "3s"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 13.5,
+          "truth": ["Qh", "9c", "2h", "3s"],
+          "got": ["Qh", "9c", "2h", "3s"],
+          "board": ["Qh", "9c", "2h", "3s"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 16.5,
+          "truth": ["Qh", "9c", "2h", "3s"],
+          "got": ["Qh", "9c", "2h", "3s"],
+          "board": ["Qh", "9c", "2h", "3s"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 19.5,
+          "truth": ["Kd", "Td"],
+          "got": ["Kd", "Td"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 22.5,
+          "truth": ["Kd", "Td"],
+          "got": ["Kd", "Td"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 25.5,
+          "truth": ["Kd", "Td"],
+          "got": ["Kd", "Td"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 28.5,
+          "truth": ["Kd", "Td"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 31.5,
+          "truth": ["Kd", "Td"],
+          "got": ["Kd", "Td"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 34.5,
+          "truth": ["Kd", "Td"],
+          "got": ["Kd", "Td"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 37.5,
+          "truth": ["Kd", "Td"],
+          "got": ["Kd", "Td"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 40.5,
+          "truth": ["Kd", "Td"],
+          "got": ["Kd", "Td"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 43.5,
+          "truth": ["Kd", "Td"],
+          "got": ["Kd", "Td"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 46.5,
+          "truth": ["Kd", "Td"],
+          "got": ["Kd", "Td"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 49.5,
+          "truth": ["Kd", "Td"],
+          "got": ["Kd", "Td"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 52.5,
+          "truth": ["Qd", "Qs", "Js", "Kd", "Td"],
+          "got": ["Kd", "Td", "Qs", "Js"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": false
+        },
+        {
+          "t": 55.5,
+          "truth": ["Qd", "Qs", "Js", "Kd", "Td"],
+          "got": ["Qd", "Qs", "Js", "Kd", "Td"],
+          "board": ["Qd", "Qs", "Js"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 58.5,
+          "truth": ["Qd", "Qs", "Js", "Kd", "Td"],
+          "got": ["Kd", "Td", "Qs", "Js"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": false
+        },
+        {
+          "t": 61.5,
+          "truth": ["Qd", "Qs", "Js", "Kd", "Td"],
+          "got": ["Kd", "Td", "Qs", "Qd"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": false
+        },
+        {
+          "t": 64.5,
+          "truth": ["Qd", "Qs", "Js", "Kd", "Td"],
+          "got": ["Kd", "Td", "Qs", "Qd"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": false
+        },
+        {
+          "t": 67.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Kd", "Td"],
+          "got": ["Qd", "Qs", "Js", "4c", "Kd", "Td"],
+          "board": ["Qd", "Qs", "Js", "4c"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 70.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Kd", "Td"],
+          "got": ["Qd", "Qs", "Js", "4c", "Kd", "Td"],
+          "board": ["Qd", "Qs", "Js", "4c"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 73.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "got": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "board": ["Qd", "Qs", "Js", "4c", "Ah"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 76.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "got": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "board": ["Qd", "Qs", "Js", "4c", "Ah"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 79.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "got": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "board": ["Qd", "Qs", "Js", "4c", "Ah"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 82.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "got": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "board": ["Qd", "Qs", "Js", "4c", "Ah"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 85.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "got": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "board": ["Qd", "Qs", "Js", "4c", "Ah"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 88.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "got": ["Kd", "Td", "Ah", "Js", "Qd"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": false
+        },
+        {
+          "t": 91.5,
+          "truth": ["Qd", "Qs", "Js", "4c", "Ah", "Kd", "Td"],
+          "got": ["Kd", "Td", "Kc", "Ah", "Qs"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": false
+        }
+      ]
+    },
+    "img_0058": {
+      "source": "IMG_0058.MOV",
+      "capture": "physical camera (iPhone, 4K HEVC 120 fps) filming another phone on a countertop; warm display tint",
+      "frames": 22,
+      "labelledCards": 81,
+      "cardRecall": 0,
+      "cardPrecision": null,
+      "reported": 0,
+      "boardExact": 0,
+      "boardFrames": 10,
+      "heroExact": 0,
+      "heroFrames": 21,
+      "potExact": 0,
+      "meanLatencyMs": 24.955588999999897,
+      "perFrame": [
+        {
+          "t": 2,
+          "truth": ["Ah", "4d", "7h", "Ac", "4s", "Qc", "6d"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 7,
+          "truth": ["Ah", "4d", "7h", "Ac", "4s", "Qc", "6d"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 12,
+          "truth": ["Ah", "4d", "7h", "Ac", "4s", "Qc", "6d"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 17,
+          "truth": ["Ah", "4d", "7h", "Ac", "4s", "Qc", "6d"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 22,
+          "truth": ["Kh", "Jc"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 27,
+          "truth": ["Kh", "Jc"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 32,
+          "truth": ["Kh"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 37,
+          "truth": [],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 42,
+          "truth": ["Kh"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 47,
+          "truth": ["Kh", "Jc"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 52,
+          "truth": ["Kh", "Jc"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 57,
+          "truth": ["2h", "Jd", "8c", "Qs", "5c", "Kh", "Jc"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 62,
+          "truth": ["2h", "Jd", "8c", "Qs", "5c", "Kh", "Jc"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 67,
+          "truth": ["8d", "8c"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 72,
+          "truth": ["8d", "8c"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 77,
+          "truth": ["8d", "8c"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 82,
+          "truth": ["8d", "8c"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 87,
+          "truth": ["8d", "8c"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 92,
+          "truth": ["Ks", "Kh", "4d", "8d", "8c"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 97,
+          "truth": ["Ks", "Kh", "4d", "8d"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 102,
+          "truth": ["Ks", "Kh", "4d", "8d", "8c"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        },
+        {
+          "t": 107,
+          "truth": ["Ks", "Kh", "4d", "8d", "8c"],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": false
+        }
+      ]
+    },
+    "recording3": {
+      "source": "Recording 3 (screen-recorded tablet session)",
+      "capture": "direct screen recording, 1080x1554",
+      "frames": 17,
+      "labelledCards": 67,
+      "cardRecall": 0.8955223880597015,
+      "cardPrecision": 1,
+      "reported": 60,
+      "boardExact": 0.75,
+      "boardFrames": 12,
+      "heroExact": 0.6666666666666666,
+      "heroFrames": 12,
+      "potExact": 0,
+      "meanLatencyMs": 141.26884564705858,
+      "perFrame": [
+        {
+          "t": 25,
+          "truth": ["2h", "Th", "7d"],
+          "got": ["2h", "Th", "7d"],
+          "board": ["2h", "Th", "7d"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 80,
+          "truth": ["Ad", "2d", "Qc", "Ah", "Qs"],
+          "got": ["Ad", "2d", "Qc", "Ah", "Qs"],
+          "board": ["Ad", "2d", "Qc"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 135,
+          "truth": ["3c", "Tc", "9d"],
+          "got": ["3c", "Tc"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": false
+        },
+        {
+          "t": 190,
+          "truth": ["3c", "Tc", "9d", "As"],
+          "got": ["3c", "Tc", "9d"],
+          "board": ["3c", "Tc", "9d"],
+          "status": "low-confidence",
+          "boardOk": false
+        },
+        {
+          "t": 245,
+          "truth": ["Jh", "Jc"],
+          "got": ["Jh", "Jc"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 300,
+          "truth": ["As", "Jd"],
+          "got": ["Jd"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 355,
+          "truth": ["Ah", "8h", "Td", "3d", "As", "Jd"],
+          "got": ["Ah", "8h", "Td", "3d", "Jd"],
+          "board": ["Ah", "8h", "Td", "3d"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 410,
+          "truth": ["Th", "Td"],
+          "got": ["Th", "Td"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 465,
+          "truth": ["Qh", "7c", "Ad", "Jd"],
+          "got": ["Qh", "7c", "Ad", "Jd"],
+          "board": ["Qh", "7c", "Ad", "Jd"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 520,
+          "truth": ["Kc", "Td", "9d", "Ts", "9c"],
+          "got": ["Kc", "Td", "9d", "9c"],
+          "board": ["Kc", "Td", "9d"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 575,
+          "truth": ["Kc", "Td", "9d", "7c", "Qc", "Ts", "9c"],
+          "got": ["Kc", "Td", "9d", "7c", "Qc", "9c"],
+          "board": ["Kc", "Td", "9d", "7c", "Qc"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 630,
+          "truth": ["5h", "Jh", "3d", "6h", "5c"],
+          "got": ["5h", "Jh", "3d", "6h", "5c"],
+          "board": ["5h", "Jh", "3d"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 685,
+          "truth": ["Ah", "5d"],
+          "got": ["Ah", "5d"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 740,
+          "truth": ["5c", "Tc", "Ac", "Ah", "5d"],
+          "got": ["5c", "Tc", "Ac", "Ah", "5d"],
+          "board": ["5c", "Tc", "Ac"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 795,
+          "truth": ["5c", "Tc", "Ac", "Jh", "Ad", "Ah", "5d"],
+          "got": ["5c", "Tc", "Ac", "Jh", "Ad", "Ah", "5d"],
+          "board": ["5c", "Tc", "Ac", "Jh", "Ad"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 850,
+          "truth": ["Ac", "6c"],
+          "got": ["Ac", "6c"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 905,
+          "truth": ["Qs", "5d", "6d"],
+          "got": ["6d", "5d"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": false
+        }
+      ]
+    },
+    "recording3_holdout": {
+      "source": "Recording 3 (screen-recorded tablet session) — held-out frames",
+      "capture": "direct screen recording, 1080x1554",
+      "frames": 16,
+      "labelledCards": 57,
+      "cardRecall": 0.8596491228070176,
+      "cardPrecision": 1,
+      "reported": 49,
+      "boardExact": 0.75,
+      "boardFrames": 8,
+      "heroExact": 0.5714285714285714,
+      "heroFrames": 14,
+      "potExact": 0,
+      "meanLatencyMs": 132.39279943749898,
+      "perFrame": [
+        {
+          "t": 52,
+          "truth": ["Ad", "2d", "Qc", "Ah", "Qs"],
+          "got": ["Ad", "2d", "Qc", "Ah"],
+          "board": ["Ad", "2d", "Qc"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 107,
+          "truth": ["7h", "2s"],
+          "got": ["7h"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 162,
+          "truth": [],
+          "got": [],
+          "board": [],
+          "status": "no-scene",
+          "boardOk": true
+        },
+        {
+          "t": 217,
+          "truth": ["Jh", "Jc"],
+          "got": ["Jh", "Jc"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 272,
+          "truth": ["Jh", "Jc"],
+          "got": ["Jh", "Jc"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 327,
+          "truth": ["Ah", "8h", "Td", "As", "Jd"],
+          "got": ["Ah", "8h", "Td", "Jd"],
+          "board": ["Ah", "8h", "Td"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 382,
+          "truth": ["Ah", "8h", "Td", "3d", "As", "Jd"],
+          "got": ["Ah", "8h", "Td", "3d", "Jd"],
+          "board": ["Ah", "8h", "Td", "3d"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 437,
+          "truth": ["Qh", "7c", "Ad"],
+          "got": ["Qh", "7c", "Ad"],
+          "board": ["Qh", "7c", "Ad"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 492,
+          "truth": ["Ts", "9c"],
+          "got": ["9c"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 547,
+          "truth": ["Kc", "Td", "9d", "7c", "Ts", "9c"],
+          "got": ["Kc", "Td", "9d", "7c", "9c"],
+          "board": ["Kc", "Td", "9d", "7c"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 602,
+          "truth": ["6h", "5c"],
+          "got": ["6h", "5c"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 657,
+          "truth": ["5h", "Jh", "3d", "Ts", "6h", "5c"],
+          "got": ["5h", "Jh", "3d", "6h", "5c"],
+          "board": ["5h", "Jh", "3d"],
+          "status": "low-confidence",
+          "boardOk": false
+        },
+        {
+          "t": 712,
+          "truth": ["Ah", "5d"],
+          "got": ["Ah", "5d"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 767,
+          "truth": ["5c", "Tc", "Ac", "Jh", "Ad", "Ah", "5d"],
+          "got": ["5c", "Tc", "Ac", "Jh", "Ad", "Ah", "5d"],
+          "board": ["5c", "Tc", "Ac", "Jh", "Ad"],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 822,
+          "truth": ["Ac", "6c"],
+          "got": ["Ac", "6c"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": true
+        },
+        {
+          "t": 877,
+          "truth": ["Qs", "5d", "6d", "Ac", "6c"],
+          "got": ["Ac", "6c", "6d", "5d"],
+          "board": [],
+          "status": "low-confidence",
+          "boardOk": false
+        }
+      ]
+    }
+  }
+}

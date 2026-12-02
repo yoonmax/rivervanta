@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { cardToCode, parseCards } from '@rivervanta/shared';
 import {
   TinyCnn,
+  PASTEL_THEME,
   colouredTable,
   faceColour,
   inferLayout,
@@ -29,6 +30,14 @@ describe('face colour classification (four-colour convention)', () => {
     [[40, 160, 60], 'c'],
     [[20, 22, 28], 's'],
     [[54, 55, 79], 's'],
+    // Dim blue-grey (a camera-lifted black face): declined rather than called a diamond.
+    [[57, 55, 98], null],
+    // Other shades of the same convention (camera samples of a pastel theme).
+    [[145, 140, 185], 'd'],
+    [[173, 190, 0], 'c'],
+    [[245, 20, 15], 'h'],
+    [[50, 34, 40], 's'],
+    [[230, 120, 20], 'other'],
     [[240, 242, 246], 'white'],
     [[120, 120, 120], null],
   ] as const)('%j → %s', (rgb, suit) => {
@@ -79,5 +88,23 @@ describe('retrospective reader on an original synthetic coloured-face table', ()
   it('declines to read a blank or felt-only frame', () => {
     const felt = rasterize(colouredTable([], []), 540, 750, 0.5);
     expect(readFaceCards(felt, net).cards).toEqual([]);
+  });
+});
+
+describe('retrospective reader on a pastel theme (tinted ink, lavender and lime faces)', () => {
+  const board = parseCards('Ah 4d 7h Ac 4s');
+  const hero = parseCards('Qc 6d');
+  const img = rasterize(colouredTable(board, hero, 1080, 1500, PASTEL_THEME), 1080, 1500, 1);
+
+  it('reads cream glyphs on pale faces with no misreads', () => {
+    const got = readFaceCards(img, net).cards.map((c) => cardToCode(c.card));
+    const truth = [...board, ...hero].map(cardToCode);
+    expect(got.filter((g) => !truth.includes(g))).toEqual([]);
+    expect(got.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('never reports the same card twice', () => {
+    const got = readFaceCards(img, net).cards.map((c) => cardToCode(c.card));
+    expect(new Set(got).size).toBe(got.length);
   });
 });

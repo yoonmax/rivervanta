@@ -151,11 +151,11 @@ Cards are then found as bright, low-chroma 5:7 regions in the rectified frame. T
 
 **Third-party designs** (retrospective mode):
 
-1. Find white glyph components.
-2. Sample the face colour from the card interior.
-3. Region-grow the face, with a local scanline fallback when a blue face is too close to blue felt.
-4. Accept a card only if the face contains a **pip whose shape agrees with the face colour** (four-colour convention).
-5. Read the rank with GlyphNet. A "10" is handled structurally as the only two-glyph rank.
+1. Find light glyph components: neutral white glyphs first, then tinted ones (cream or peach, as themes and night-shift displays render them) where no white glyph exists.
+2. Sample the face colour from the card interior and map it by **hue sector**, not tuned RGB ratios, so other shades of the four-colour convention (slate-lavender diamonds, lime clubs) work.
+3. Region-grow the face, with a local scanline fallback when a face is too close to the felt colour or has a lighting gradient.
+4. Accept a card only if the face contains a **pip whose shape agrees with the face colour**. A saturated face outside the four sectors needs one confident pip to set the suit.
+5. Read the rank with GlyphNet, on the min-RGB plane for saturated faces and on luma for pale ones. A "10" is handled structurally as the only two-glyph rank. A card is reported at most once per frame.
 6. Group board rows by rank-glyph alignment, assigning slots by measured pitch, so a missed card leaves an explicit gap instead of shifting the rest.
 
 GlyphNet was trained on synthetic glyphs rendered from 20 OFL/Apache font families. It runs on a small TypeScript CNN engine verified against PyTorch (max |Δp| < 1e-4).
@@ -170,14 +170,23 @@ All numbers below were measured in this repository. "Before" is the previously p
 
 The labels were read by eye from full-resolution frames. Only the labels are committed, in
 [research/evaluation/ground_truth](research/evaluation/ground_truth); the media are private. Thresholds were tuned on
-the first two sets; the held-out set was labelled afterwards and evaluated untouched.
+the first two sets; the held-out set was labelled afterwards and evaluated untouched. The fourth set
+(`IMG_0058`) is a different colour theme of the same app; it was used to generalise the colour logic, so it is
+not a held-out measurement.
 Reproduce with `pnpm --filter @rivervanta/vision exec tsx scripts/eval-ground-truth.ts --label after`.
 
-| Source                                       | Frames / cards | Card recall (before → after) | Precision                  | Exact board | Exact hero |
-| -------------------------------------------- | -------------- | ---------------------------- | -------------------------- | ----------- | ---------- |
-| Physical camera filming a phone (`IMG_0043`) | 31 / 132       | 0% → **91.7%**               | **99.2%** (1 wrong of 122) | 14 / 20     | 24 / 25    |
-| Screen recording, same card style            | 17 / 67        | 0% → **89.6%**               | **100%**                   | 9 / 12      | 8 / 12     |
-| Screen recording, **held-out** frames        | 16 / 57        | 0% → **86.0%**               | **100%**                   | 6 / 8       | 8 / 14     |
+| Source                                                       | Frames / cards | Card recall (before → after) | Precision                  | Exact board | Exact hero |
+| ------------------------------------------------------------ | -------------- | ---------------------------- | -------------------------- | ----------- | ---------- |
+| Physical camera filming a phone (`IMG_0043`)                 | 31 / 132       | 91.7% → **92.4%**            | **99.2%** (1 wrong of 123) | 14 / 20     | 24 / 25    |
+| Physical camera, **pastel theme**, warm display (`IMG_0058`) | 22 / 81        | **0% → 72.8%**               | **98.3%** (1 wrong of 60)  | 4 / 10      | 6 / 21     |
+| Screen recording, same card style                            | 17 / 67        | 89.6% → 89.6%                | **100%**                   | 9 / 12      | 8 / 12     |
+| Screen recording, **held-out** frames                        | 16 / 57        | 86.0% → 86.0%                | **100%**                   | 6 / 8       | 8 / 14     |
+
+"Before" is the reader before the theme-independent colour logic (the first published version read 0% on all four).
+At the Scanner's own frame sizes the `IMG_0058` recall is 76.5% at both 1280 px (Balanced, 109 ms/frame on an M4) and
+960 px (Battery saver, 61 ms). The weak spots there are tilted lavender hero cards with peach glyphs and cards under the
+bet slider. Retraining GlyphNet with tinted-ink and pale-face renders was tried and reverted: it gained one card on
+`IMG_0058` and lost one on the held-out set.
 
 Two caveats apply to these numbers:
 

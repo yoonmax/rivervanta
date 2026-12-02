@@ -1,0 +1,290 @@
+{
+ "$comment": "Manually verified labels for frames of a private physical-camera recording (not distributed). 'board'/'hero' list cards legible to a human; 'others' lists face-up opponent cards (not counted as errors when reported).",
+ "source": "IMG_0058.MOV",
+ "capture": "physical camera (iPhone, 4K HEVC 120 fps) filming another phone on a countertop; warm display tint",
+ "cardStyle": "four-colour coloured faces: red, slate-lavender diamonds, lime clubs, black; cream glyphs; purple felt",
+ "frames": [
+  {
+   "t": 2.0,
+   "board": [
+    "Ah",
+    "4d",
+    "7h",
+    "Ac",
+    "4s"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Qc",
+    "6d"
+   ],
+   "pot": 0.25
+  },
+  {
+   "t": 7.0,
+   "board": [
+    "Ah",
+    "4d",
+    "7h",
+    "Ac",
+    "4s"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Qc",
+    "6d"
+   ],
+   "pot": 0.25
+  },
+  {
+   "t": 12.0,
+   "board": [
+    "Ah",
+    "4d",
+    "7h",
+    "Ac",
+    "4s"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Qc",
+    "6d"
+   ],
+   "pot": 0.25,
+   "note": "showdown: hero cards shown upright"
+  },
+  {
+   "t": 17.0,
+   "board": [
+    "Ah",
+    "4d",
+    "7h",
+    "Ac",
+    "4s"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Qc",
+    "6d"
+   ],
+   "pot": null
+  },
+  {
+   "t": 22.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kh",
+    "Jc"
+   ],
+   "pot": 0.15
+  },
+  {
+   "t": 27.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kh",
+    "Jc"
+   ],
+   "pot": 0.15
+  },
+  {
+   "t": 32.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kh"
+   ],
+   "pot": 0.9,
+   "note": "bet slider covers the second hero card"
+  },
+  {
+   "t": 37.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [],
+   "pot": 0.9,
+   "note": "finger covers the hero cards"
+  },
+  {
+   "t": 42.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kh"
+   ],
+   "pot": 0.9,
+   "note": "finger partly covers the hero cards"
+  },
+  {
+   "t": 47.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kh",
+    "Jc"
+   ],
+   "pot": 0.9
+  },
+  {
+   "t": 52.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kh",
+    "Jc"
+   ],
+   "pot": 5.45
+  },
+  {
+   "t": 57.0,
+   "board": [
+    "2h",
+    "Jd",
+    "8c",
+    "Qs",
+    "5c"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kh",
+    "Jc"
+   ],
+   "pot": 5.45,
+   "others": [
+    "Qc",
+    "9c"
+   ],
+   "note": "opponent shows cards"
+  },
+  {
+   "t": 62.0,
+   "board": [
+    "2h",
+    "Jd",
+    "8c",
+    "Qs",
+    "5c"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "Kh",
+    "Jc"
+   ],
+   "pot": null,
+   "others": [
+    "Qc",
+    "9c"
+   ],
+   "note": "opponent shows cards"
+  },
+  {
+   "t": 67.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "8d",
+    "8c"
+   ],
+   "pot": 0.15
+  },
+  {
+   "t": 72.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "8d",
+    "8c"
+   ],
+   "pot": 0.9
+  },
+  {
+   "t": 77.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "8d",
+    "8c"
+   ],
+   "pot": 0.9
+  },
+  {
+   "t": 82.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "8d",
+    "8c"
+   ],
+   "pot": 3.15
+  },
+  {
+   "t": 87.0,
+   "board": [],
+   "boardFaceDown": 0,
+   "hero": [
+    "8d",
+    "8c"
+   ],
+   "pot": 3.15
+  },
+  {
+   "t": 92.0,
+   "board": [
+    "Ks",
+    "Kh",
+    "4d"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "8d",
+    "8c"
+   ],
+   "pot": 4.65
+  },
+  {
+   "t": 97.0,
+   "board": [
+    "Ks",
+    "Kh",
+    "4d"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "8d"
+   ],
+   "pot": 4.65,
+   "note": "chip slider covers one hero card"
+  },
+  {
+   "t": 102.0,
+   "board": [
+    "Ks",
+    "Kh",
+    "4d"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "8d",
+    "8c"
+   ],
+   "pot": 9.3
+  },
+  {
+   "t": 107.0,
+   "board": [
+    "Ks",
+    "Kh",
+    "4d"
+   ],
+   "boardFaceDown": 0,
+   "hero": [
+    "8d",
+    "8c"
+   ],
+   "pot": null,
+   "note": "two locked board slots"
+  }
+ ]
+}

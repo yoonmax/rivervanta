@@ -45,23 +45,44 @@ export interface FaceReaderResult {
 const RANK_CODES = ['2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K', 'A'] as const;
 const PIP_SUITS: readonly CardSuit[] = ['s', 'h', 'd', 'c'];
 const GLYPH = 32;
+/**
+ * GlyphNet input plane per face: min-RGB gives the most glyph/face contrast on saturated or
+ * dark faces; on pale faces (slate lavender, min channel ≈ 140) luma keeps the contrast that
+ * min-RGB loses against cream or white glyphs.
+ */
+const PALE_FACE_MIN = 100;
+const TINT_LUM_FACTOR = 0.75;
 
-type FaceColour = CardSuit | 'white' | null;
+type FaceColour = CardSuit | 'white' | 'other' | null;
 
-/** Classifies a face colour (RGB) under the four-colour convention; null when not a face. */
+/**
+ * Classifies a card-face colour (RGB). Four-colour decks follow a convention — hearts red,
+ * clubs green, diamonds blue, spades black — but every theme picks its own shades (pure blue
+ * or slate lavender, emerald or lime) and cameras shift them further, so the mapping is by
+ * broad hue sector rather than by tuned RGB ratios. A saturated face whose hue fits no sector
+ * is `'other'`: the suit then has to come from the pip shape alone. Null means "not a face".
+ */
 export function faceColour(r: number, g: number, b: number): { suit: FaceColour; score: number } {
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
-  if (min > 165 && max - min < 45) return { suit: 'white', score: Math.min(1, (min - 165) / 40) };
-  // Near-black faces: cameras lift and tint them (e.g. RGB 54,55,79), so allow some blue cast.
-  if (max < 100 && max - min < 42) return { suit: 's', score: Math.min(1, (100 - max) / 40) };
-  if (r > 90 && r > g * 1.6 && r > b * 1.35)
-    return { suit: 'h', score: Math.min(1, (r / Math.max(1, Math.max(g, b)) - 1.35) / 0.8) };
-  if (g > 70 && g > r * 1.25 && g > b * 1.1)
-    return { suit: 'c', score: Math.min(1, (g / Math.max(1, Math.max(r, b)) - 1.1) / 0.5) };
-  if (b > 120 && b > r * 1.6 && g > r * 1.15)
-    return { suit: 'd', score: Math.min(1, (b / Math.max(1, r) - 1.6) / 1.4) };
-  return { suit: null, score: 0 };
+  const chroma = max - min;
+  if (min > 165 && chroma < 45) return { suit: 'white', score: Math.min(1, (min - 165) / 40) };
+  // Near-black faces: cameras lift and tint them (e.g. RGB 54,55,79), so allow some cast.
+  if (max < 100 && chroma < 42) return { suit: 's', score: Math.min(1, (100 - max) / 40) };
+  if (chroma < 30) return { suit: null, score: 0 };
+  let hue: number;
+  if (max === r) hue = (60 * (g - b)) / chroma;
+  else if (max === g) hue = 120 + (60 * (b - r)) / chroma;
+  else hue = 240 + (60 * (r - g)) / chroma;
+  if (hue < 0) hue += 360;
+  const sat = chroma / max;
+  const score = Math.min(1, (sat - 0.12) / 0.4);
+  if ((hue < 25 || hue >= 335) && chroma >= 60 && r > 90) return { suit: 'h', score };
+  if (hue >= 50 && hue < 170 && chroma >= 40 && g > 70) return { suit: 'c', score };
+  // Dim blue-grey is how cameras render black faces (e.g. 57,55,98): not a diamond face.
+  if (hue >= 185 && hue < 275 && b > 120) return { suit: 'd', score };
+  if (max < 110) return { suit: null, score: 0 };
+  return { suit: 'other', score: score * 0.5 };
 }
 
 interface Plane {
@@ -69,12 +90,15 @@ interface Plane {
   readonly h: number;
   readonly min: Uint8Array;
   readonly chroma: Uint8Array;
+  /** Rec.601 luma: separates light glyphs from saturated faces whatever their tint. */
+  readonly lum: Uint8Array;
 }
 
 function planes(img: RgbaImage): Plane {
   const n = img.width * img.height;
   const min = new Uint8Array(n);
   const chroma = new Uint8Array(n);
+  const lum = new Uint8Array(n);
   const d = img.data;
   for (let i = 0, j = 0; j < n; i += 4, j++) {
     const r = d[i]!;
@@ -84,8 +108,9 @@ function planes(img: RgbaImage): Plane {
     const mx = r > g ? (r > b ? r : b) : g > b ? g : b;
     min[j] = mn;
     chroma[j] = mx - mn;
+    lum[j] = (r * 77 + g * 150 + b * 29) >> 8;
   }
-  return { w: img.width, h: img.height, min, chroma };
+  return { w: img.width, h: img.height, min, chroma, lum };
 }
 
 /** Median of the three channels over sampled ring pixels plus uniformity. */
@@ -308,8 +333,9 @@ function classify(
   box: BoundingBox,
   invert: boolean,
   buf: Float32Array,
+  plane: 'min' | 'lum',
 ): Classified {
-  glyphInput(p.min, p.w, p.h, box, invert, buf);
+  glyphInput(plane === 'lum' ? p.lum : p.min, p.w, p.h, box, invert, buf);
   const probs = net.predict(buf);
   let rank = 0;
   for (let i = 1; i < 13; i++) if (probs[i]! > probs[rank]!) rank = i;
@@ -354,24 +380,50 @@ export function readFaceCards(
   const minH = Math.max(7, maxSide * 0.0045);
   const maxH = maxSide * 0.06;
 
-  // 1. Bright, low-chroma glyph components (white glyphs on coloured faces).
-  const hist = histogram({ width: p.w, height: p.h, data: Float32Array.from(p.min) }, 3);
-  let acc = 0;
-  let p995 = 255;
-  const total = hist.reduce((a, b) => a + b, 0);
-  for (let v = 255; v >= 0; v--) {
-    acc += hist[v]!;
-    if (acc >= total * 0.005) {
-      p995 = v;
-      break;
+  // 1. Light glyph components on coloured faces: neutral white glyphs, or tinted ones (themes
+  //    and night-shift displays render them cream or peach) that are still much lighter than
+  //    any saturated face.
+  const p995 = (plane: Uint8Array): number => {
+    const hist = histogram({ width: p.w, height: p.h, data: Float32Array.from(plane) }, 3);
+    const total = hist.reduce((a, b) => a + b, 0);
+    let acc = 0;
+    for (let v = 255; v >= 0; v--) {
+      acc += hist[v]!;
+      if (acc >= total * 0.005) return v;
     }
-  }
-  const tWhite = Math.max(140, p995 * 0.72);
+    return 255;
+  };
+  const tWhite = Math.max(140, p995(p.min) * 0.72);
+  const tLum = Math.max(150, p995(p.lum) * TINT_LUM_FACTOR);
   const white = new Uint8Array(n);
-  for (let k = 0; k < n; k++) white[k] = p.min[k]! >= tWhite && p.chroma[k]! <= 70 ? 1 : 0;
-  const comps = connectedComponents(white, p.w, p.h, 10).filter(
-    (c) => c.box.height >= minH && c.box.height <= maxH && c.box.width <= c.box.height * 2.2,
+  const tinted = new Uint8Array(n);
+  for (let k = 0; k < n; k++) {
+    if (p.min[k]! >= tWhite && p.chroma[k]! <= 70) white[k] = 1;
+    // Saturated faces have a low min channel, which keeps them out of this mask whatever
+    // their luma; tinted glyphs keep a moderate min channel.
+    if (p.lum[k]! >= tLum && p.min[k]! >= 70 && p.chroma[k]! <= 140) tinted[k] = 1;
+  }
+  const sizeOk = (c: Component): boolean =>
+    c.box.height >= minH && c.box.height <= maxH && c.box.width <= c.box.height * 2.2;
+  const neutral = connectedComponents(white, p.w, p.h, 10).filter(sizeOk);
+  // Neutral components take precedence: the looser tinted mask can bridge a blurred glyph and
+  // its pip, so it only contributes components where no neutral glyph exists.
+  const overlapsNeutral = (b: BoundingBox): boolean =>
+    neutral.some(
+      (c) =>
+        c.box.x < b.x + b.width &&
+        b.x < c.box.x + c.box.width &&
+        c.box.y < b.y + b.height &&
+        b.y < c.box.y + c.box.height,
+    );
+  const extra = connectedComponents(tinted, p.w, p.h, 10).filter(
+    (c) => sizeOk(c) && !overlapsNeutral(c.box),
   );
+  for (const c of extra)
+    for (let y = c.box.y; y < c.box.y + c.box.height; y++)
+      for (let x = c.box.x; x < c.box.x + c.box.width; x++)
+        if (tinted[y * p.w + x]) white[y * p.w + x] = 1;
+  const comps = [...neutral, ...extra];
 
   const T2 = clock();
   const regionId = new Int32Array(n);
@@ -379,7 +431,14 @@ export function readFaceCards(
   const cards: FaceCard[] = [];
   const regions = new Map<
     number,
-    { box: BoundingBox; suit: CardSuit; colourScore: number; glyphs: Component[]; gh: number }
+    {
+      box: BoundingBox;
+      suit: CardSuit | 'other';
+      plane: 'min' | 'lum';
+      colourScore: number;
+      glyphs: Component[];
+      gh: number;
+    }
   >();
   let nextId = 1;
   let classified = 0;
@@ -424,6 +483,17 @@ export function readFaceCards(
           if (!regionId[y * p.w + x]) regionId[y * p.w + x] = id;
       grown = { box: scanned, area: Math.round(scanned.width * scanned.height * 0.9) };
     }
+    // Faces with a lighting gradient stop growing early and come out wider than a card; a
+    // local scanline measurement is more reliable there when it yields a card shape.
+    if (grown.box.width / grown.box.height > 1.05) {
+      const scanned = scanFace(img, white, c.box, ring.rgb);
+      if (scanned) {
+        const a = scanned.width / scanned.height;
+        const hr = scanned.height / gh;
+        if (a >= 0.5 && a <= 1.05 && hr >= 2.2 && hr <= 8)
+          grown = { box: scanned, area: Math.round(scanned.width * scanned.height * 0.9) };
+      }
+    }
     const { box } = grown;
     const fill = grown.area / (box.width * box.height);
     const aspect = box.width / box.height;
@@ -434,7 +504,14 @@ export function readFaceCards(
     }
     // The rank glyph sits in the upper part of the card.
     if (c.box.y - box.y > box.height * 0.45) continue;
-    regions.set(id, { box, suit: fc.suit, colourScore: fc.score, glyphs: [c], gh });
+    regions.set(id, {
+      box,
+      suit: fc.suit,
+      plane: Math.min(...ring.rgb) > PALE_FACE_MIN ? 'lum' : 'min',
+      colourScore: fc.score,
+      glyphs: [c],
+      gh,
+    });
   }
 
   // Attach remaining glyph components that fall inside accepted regions (pips, second digit).
@@ -477,7 +554,7 @@ export function readFaceCards(
     const cls = (b: BoundingBox): Classified => {
       let hit = cache.get(b);
       if (!hit) {
-        hit = classify(net, p, b, false, buf);
+        hit = classify(net, p, b, false, buf, r.plane);
         cache.set(b, hit);
         classified++;
       }
@@ -513,7 +590,14 @@ export function readFaceCards(
       }
     }
     const pipSuit = pipVotes.indexOf(Math.max(...pipVotes));
-    const pipAgree = pipVotes[pipSuit]! > 0 ? PIP_SUITS[pipSuit] === r.suit : null;
+    // A face colour outside the four-colour sectors gives no suit; then one confident pip decides.
+    const pipOnly = r.suit === 'other';
+    const pipAgree = pipOnly
+      ? pipVotes[pipSuit]! >= 0.85
+      : pipVotes[pipSuit]! > 0
+        ? PIP_SUITS[pipSuit] === r.suit
+        : null;
+    const suit: CardSuit = pipOnly ? PIP_SUITS[pipSuit]! : (r.suit as CardSuit);
 
     // Pick rank glyphs: highest-probability, non-overlapping, left-to-right; a fanned pair of
     // overlapping same-colour cards yields two ranks separated horizontally.
@@ -572,19 +656,28 @@ export function readFaceCards(
         const geometry = Math.min(1, r.glyphs.length >= 2 ? 1 : 0.8);
         const confidence = Math.sqrt(res.rankP * Math.max(0.05, suitScore)) * geometry;
         cards.push({
-          card: { rank: CARD_RANKS[RANK_CODES.indexOf(RANK_CODES[res.rank]!)]!, suit: r.suit },
+          card: { rank: CARD_RANKS[RANK_CODES.indexOf(RANK_CODES[res.rank]!)]!, suit },
           box,
           glyphBox: res.comp,
           confidence: makeConfidence(confidence).score,
           components: { rank: res.rankP, suit: suitScore, geometry },
           style: 'coloured-face',
-          suitSource: pipAgree === null ? 'face-colour' : 'pip+colour',
+          suitSource: pipOnly ? 'pip' : pipAgree === null ? 'face-colour' : 'pip+colour',
         });
       });
   }
+  // One deck: a card can appear only once per frame. Duplicates come from fragments of the
+  // same face (or a pip read as a second region), so keep the most confident reading.
+  const best = new Map<string, FaceCard>();
+  for (const c of cards) {
+    const key = `${c.card.rank}${c.card.suit}`;
+    const prev = best.get(key);
+    if (!prev || c.confidence > prev.confidence) best.set(key, c);
+  }
+  const unique = cards.filter((c) => best.get(`${c.card.rank}${c.card.suit}`) === c);
   const T4 = clock();
   return {
-    cards,
+    cards: unique,
     glyphCandidates: comps.length,
     regions: regions.size,
     classified,

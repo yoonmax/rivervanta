@@ -60,14 +60,17 @@ Two paths exist:
 
 ## Retrospective reader (third-party designs)
 
-| Stage       | Method                                                                                                                                        |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Glyphs      | Bright, low-chroma components (adaptive threshold from the 99.5th min-RGB percentile), size-gated                                             |
-| Face colour | Median of an interior-side ring (right/below the glyph) → four-colour class: red ♥, blue ♦, green ♣, near-black ♠                             |
-| Face extent | Bounded region growing (L1 tolerance 70, glyph pixels passable); if it leaks into similar felt, local scanlines stop at the card border       |
-| Validation  | A suit pip inside the face must agree with the face colour; single-rank regions must be card-shaped (fanned pairs need two rank glyphs)       |
-| Rank        | GlyphNet (13 ranks + 4 pips + other) on a 32×32 min-RGB crop; "10" handled as the only two-glyph rank                                         |
-| Layout      | Board = row aligned by rank glyphs with pitch-based slots (gaps explicit); hero = lowest adjacent pair below the board; everything `inferred` |
+| Stage       | Method                                                                                                                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Glyphs      | Neutral white components (threshold from the 99.5th min-RGB percentile); tinted (cream/peach) components from a luma threshold where no white glyph overlaps; size-gated        |
+| Face colour | Median of an interior-side ring (right/below the glyph) → hue sector: red ♥, blue/lavender ♦, green/lime ♣, near-black ♠; other saturated hues defer to the pip                 |
+| Face extent | Bounded region growing (L1 tolerance 70, glyph pixels passable); if it leaks into similar felt, local scanlines stop at the card border                                         |
+| Validation  | A suit pip inside the face must agree with the face colour; single-rank regions must be card-shaped (fanned pairs need two rank glyphs)                                         |
+| Rank        | GlyphNet (13 ranks + 4 pips + other) on a 32×32 crop of min-RGB (saturated faces) or luma (pale faces); "10" handled as the only two-glyph rank; one reading per card per frame |
+| Layout      | Board = row aligned by rank glyphs with pitch-based slots (gaps explicit); hero = lowest adjacent pair below the board; everything `inferred`                                   |
 
 Every threshold above was tuned on the labelled camera and screen-recording frames and then checked
-on a held-out set (86.0% recall, 100% precision).
+on a held-out set (86.0% recall, 100% precision). A second colour theme of the same app (Recording 5:
+lavender diamonds, lime clubs, cream glyphs, warm display tint) read 0% with the original RGB-ratio rules;
+hue sectors, tinted glyphs and per-face classification planes bring it to 72.8% recall at 98.3% precision
+without changing the other sets' results.

@@ -42,6 +42,8 @@ interface GtFrame {
   board: string[];
   boardFaceDown: number;
   hero: string[];
+  /** Face-up opponent cards: reporting them is neither a hit nor an error. */
+  others?: string[];
   pot: number | null;
 }
 interface GtDoc {
@@ -127,16 +129,24 @@ for (const file of readdirSync(gtDir).filter((f) => f.endsWith('.json'))) {
       .map((c) => cardToCode(c.card!));
     const pool = [...truth];
     let hit = 0;
+    const allowed = [...(f.others ?? [])];
+    let neutral = 0;
     for (const g of got) {
       const i = pool.indexOf(g);
       if (i >= 0) {
         pool.splice(i, 1);
         hit++;
+      } else {
+        const j = allowed.indexOf(g);
+        if (j >= 0) {
+          allowed.splice(j, 1);
+          neutral++;
+        }
       }
     }
     truthN += truth.length;
     recalled += hit;
-    reported += got.length;
+    reported += got.length - neutral;
     correct += hit;
     const board = res.table
       ? res.table.board
